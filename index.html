@@ -28,22 +28,24 @@ svg.sc text{stroke:none;fill:var(--ink);font-family:Caveat,cursive}
 .h{cursor:pointer}.h:hover{filter:brightness(1.1)}
 dialog{border:2px solid var(--ink);border-radius:16px;max-width:400px;width:90%;padding:22px}dialog::backdrop{background:#0006}
 .dev{display:inline-block;background:#6fd36f;color:#222;border:2.5px solid #222;border-radius:10px;padding:0 9px;font:600 15px/1.35 Caveat,cursive;letter-spacing:.5px;box-shadow:2px 2px 0 #222;transform:rotate(-4deg);margin-left:4px;vertical-align:middle}
+input{color:#222;-webkit-text-fill-color:#222;caret-color:#222}
 .big{font:600 44px Caveat,cursive}
 </style></head><body>
 <header><div class="stamp"><svg width="48" height="48" viewBox="0 0 44 44" stroke="#222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="#222" stroke="none"/><circle cx="42.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="2.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="22" cy="22" r="17" fill="#fff" stroke="none"/><g transform="rotate(-40 22 22)" fill="none"><circle cx="13.5" cy="22" r="5" fill="#e8b923"/><circle cx="13.5" cy="22" r="1.7" fill="#fff"/><path d="M18.5 22H31.5M31.5 22v4.5M27 22v3.5"/></g></svg></div><h1>Les Trois Clés</h1><a id="out" hidden>Quitter</a></header>
 <main>
 <section id="auth" class="card"><div class="tabs"><button id="tl" class="on">Connexion</button><button id="tr" class="ghost">Créer un compte</button></div>
+<form id="f" novalidate>
 <input id="email" type="email" placeholder="Email" autocomplete="email">
 <input id="pseudo" placeholder="Pseudo" autocomplete="username" hidden>
 <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
-<div id="err"></div><button id="go">Se connecter</button>
+<div id="err"></div><button id="go" type="submit">Se connecter</button></form>
 <h2 style="margin-top:18px">Classement</h2><ol id="b0"></ol></section>
 <section id="intro" class="card" hidden><h2 id="hi"></h2>
 <p>Un monde dessiné à la main, des détails minuscules, et trois clés cachées. Clique sur ce qui t'intrigue pour zoomer dedans. Le chrono tourne dès que tu commences.</p>
 <button id="st">Commencer la chasse</button><h2 style="margin-top:18px">Classement</h2><ol id="b1"></ol></section>
 <section id="game" hidden><div id="hud"><button id="back" class="ghost">Dézoomer</button><div id="crumb"></div><div class="slot" id="s1">🗝</div><div class="slot" id="s2">🗝</div><div class="slot" id="s3">🗝</div><div id="timer">0:00.0</div></div>
 <div id="stage"></div></section>
-</main>
+<p style="text-align:center;font-size:12px;opacity:.5">v3</p></main>
 <dialog id="m"><h2 style="font:600 28px Caveat,cursive;margin:0">Les trois clés sont à toi !</h2><div class="big" id="fin"></div><ol id="b2"></ol><button id="again">Rejouer</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <script>
@@ -67,8 +69,9 @@ function tick(){clearInterval(iv);const f=()=>{$('#timer').textContent=fmt(run.d
 function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);$('#hi').innerHTML='Salut '+esc(me)+' !'+(j.dev?' <b class="dev">DEV</b>':'');$('#st').textContent=run&&!run.done?'Reprendre la chasse':'Commencer la chasse';show('intro');board($('#b1'))}
 function mk(t){const m={login:1,register:0};mode=t;$('#email').hidden=false;$('#pseudo').hidden=t=='login';$('#pw').autocomplete=t=='login'?'current-password':'new-password';$('#go').textContent=t=='login'?'Se connecter':'Créer mon compte';$('#tl').className=t=='login'?'on':'ghost';$('#tr').className=t=='login'?'ghost':'on';$('#err').textContent=''}
 $('#tl').onclick=()=>mk('login');$('#tr').onclick=()=>mk('register');
-$('#go').onclick=async()=>{try{const j=await api(mode,mode=='login'?{id:$('#email').value,password:$('#pw').value}:{email:$('#email').value,pseudo:$('#pseudo').value,password:$('#pw').value});tok=localStorage.tok=j.token;enter(j)}catch(e){$('#err').textContent=e.message}};
-$('#pw').onkeydown=e=>e.key=='Enter'&&$('#go').click();
+$('#f').onsubmit=async e=>{e.preventDefault();const em=$('#email').value.trim(),ps=$('#pseudo').value.trim(),pw=$('#pw').value;
+if(!em||!pw||(mode=='register'&&!ps)){$('#err').textContent='Remplis tous les champs.';return}
+try{const j=await api(mode,mode=='login'?{id:em,password:pw}:{email:em,pseudo:ps,password:pw});tok=localStorage.tok=j.token;enter(j)}catch(x){$('#err').textContent=x.message}};
 $('#out').onclick=()=>{sb.auth.signOut();localStorage.removeItem('tok');tok=null;clearInterval(iv);show('auth');board($('#b0'))};
 async function play(fresh){if(fresh||!run||run.done){setRun((await api('start',{})).run)}stack=[];show('game');draw('town');tick()}
 $('#st').onclick=()=>play();
