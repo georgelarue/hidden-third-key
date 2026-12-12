@@ -90,10 +90,6 @@ svg.sc .chalk text{fill:#f4f1e6}svg.sc .term text{fill:#7dffa8}
 .mg{display:grid;gap:8px;margin:10px 0}.mg button{margin:0}
 .avatar{width:78px;height:78px;object-fit:cover;filter:grayscale(1) contrast(1.05)}
 .vip-tag{background:#c9a7ff;color:#2b0f55}
-.rpo-tag{display:inline-block;font:700 12px 'Courier New',monospace;letter-spacing:2px;color:#0b0b1a;background:#7dffa8;padding:1px 6px;border-radius:4px;animation:blk 1.2s steps(2) infinite}@keyframes blk{50%{opacity:.5}}
-#rpo{position:fixed;inset:0;z-index:90;display:grid;place-content:center;gap:10px;text-align:center;background:rgba(10,10,30,.86);color:#7dffa8;font:700 clamp(26px,7vw,56px) 'Courier New',monospace;letter-spacing:4px;text-shadow:0 0 14px #7dffa8;pointer-events:none;animation:rpoIn 1.7s ease both}
-#rpo span{font-size:.4em;color:#fff;text-shadow:none}
-@keyframes rpoIn{0%{opacity:0;scale:1.3}15%{opacity:1;scale:1}85%{opacity:1}100%{opacity:0}}
 </style></head><body>
 <header><div class="stamp"><svg width="48" height="48" viewBox="0 0 44 44" stroke="#222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="#222" stroke="none"/><circle cx="22" cy="22" r="17" fill="#fff" stroke="none"/><g transform="rotate(-40 22 22)" fill="none"><circle cx="13.5" cy="22" r="5" fill="#e8b923"/><circle cx="13.5" cy="22" r="1.7" fill="#fff"/><path d="M18.5 22H31.5M31.5 22v4.5M27 22v3.5"/></g></svg></div><h1>The Three Keys</h1><button id="settingsOpen" type="button" class="ghost" hidden>⚙ Settings</button><a id="out" hidden>Log out</a></header>
 <main>
@@ -109,17 +105,16 @@ svg.sc .chalk text{fill:#f4f1e6}svg.sc .term text{fill:#7dffa8}
 <section id="home" class="card" hidden>
 <div class="home-mark" aria-hidden="true">🗝️ ✦ 🗝️</div>
 <h2 id="homeTitle"></h2><p id="homeHi"></p><p id="homeDesc"></p>
+<div id="announcementBox" class="setting-row" style="display:none;text-align:left;margin-top:16px"><div><b id="announcementTitle"></b><p id="announcementText" style="margin:4px 0"></p><small id="announcementDate"></small></div></div>
 <div class="home-actions"><button id="startHome" type="button"></button><button id="settingsHome" type="button" class="ghost"></button><button id="questsHome" type="button" class="ghost"></button></div>
 <p class="home-note" id="homeTip"></p>
-<div id="announcementBox" class="setting-row" style="display:none;text-align:left;margin-top:16px"><div><b id="announcementTitle"></b><p id="announcementText" style="margin:4px 0"></p><small id="announcementDate"></small></div></div>
-<div style="margin-top:16px"><button id="adminOpen" type="button" class="ghost" hidden></button></div>
 <h2 id="homeBoardTitle" style="margin-top:22px"></h2><div class="tabs2" id="boardTabs"></div><ol id="bHome" style="text-align:left"></ol>
 </section>
 <section id="intro" class="card" hidden><h2 id="hi"></h2><p id="introText"></p><button id="st"></button><h2 style="margin-top:18px" class="bt"></h2><ol id="b1"></ol></section>
 <section id="game" hidden><div id="hud"><button id="homeBtn" class="ghost" type="button"></button><button id="back" class="ghost"></button><button id="hintBtn" class="ghost" type="button" title="Hint">💡</button><div id="crumb"></div><span id="kc">0/3</span><div class="slot" id="s1">🗝</div><div class="slot" id="s2">🗝</div><div class="slot" id="s3">🗝</div><div id="timer">0:00.0</div></div>
 <div id="stage"></div></section>
 <p style="text-align:center;font-size:12px;opacity:.5">v5</p></main>
-<div id="rpo" hidden><b>READY PLAYER ONE</b><span>▶ PRESS START</span></div><div id="fx"></div><div id="toast" role="status"></div>
+<div id="fx"></div><div id="toast" role="status"></div>
 <dialog id="questsDlg"><h2 id="questsTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><div id="myBadges"></div><div id="questList" style="max-height:44vh;overflow:auto"></div><label for="redeemInput" id="redeemLabel"></label><div class="profile-edit"><input id="redeemInput" autocomplete="off" placeholder="NOEL2026"><button id="redeemBtn" type="button"></button></div><p class="profile-msg" id="redeemMsg"></p><button id="questsClose" class="ghost" type="button"></button></dialog>
 <dialog id="gameDlg"><h2 id="gameTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><div id="gameArea"></div><button id="gameClose" class="ghost" type="button"></button></dialog>
 <dialog id="settings">
@@ -132,7 +127,6 @@ svg.sc .chalk text{fill:#f4f1e6}svg.sc .term text{fill:#7dffa8}
 <div class="setting-row"><label for="weather" id="weatherLabel"></label><select id="weather"><option value="christmas"></option><option value="sunny"></option><option value="night"></option><option value="rain"></option></select></div>
 <button id="settingsClose" type="button"></button></dialog>
 <dialog id="languageWelcome"><h2 id="languageWelcomeTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><p id="languageWelcomeText"></p><div class="setting-row"><label for="firstLanguage">Language</label><select id="firstLanguage"><option value="en">English</option><option value="fr">Français</option></select></div><button id="confirmFirstLanguage" type="button"></button></dialog>
-<dialog id="adminPanel"><h2 id="adminTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><p id="adminDescription"></p><ol id="adminTimes"></ol><hr><label for="adminAnnouncement" id="adminLabel"></label><textarea id="adminAnnouncement" maxlength="500" rows="4"></textarea><button id="sendAnnouncement" type="button"></button><p id="adminMessage" aria-live="polite"></p><button id="adminClose" class="ghost" type="button"></button></dialog>
 <dialog id="m"><h2 id="mTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><div class="big" id="fin"></div><ol id="b2"></ol><button id="again"></button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <script>
@@ -152,12 +146,13 @@ if(p=='login'){const{error}=await sb.auth.signInWithPassword({email:b.id,passwor
 if(p=='me'){const{data:{user}}=await sb.auth.getUser();const{data:pr}=await sb.from('profiles').select('pseudo,dev,friend').eq('id',user.id).single();return{pseudo:pr.pseudo,dev:pr.dev,friend:pr.friend,run:await rpc('my_run')}}
 if(p=='start')return{run:await rpc('start_run')};
 if(p=='key')return{run:await rpc('collect_key',{n:b.n})};
-if(p=='board')return rpc('board');if(p=='tags')return rpc('board_tags');if(p=='announcement')return rpc('latest_announcement');if(p=='publishAnnouncement')return rpc('publish_announcement',{p_message:b.message})};
+if(p=='board')return rpc('board');if(p=='tags')return rpc('board_tags');if(p=='announcement')return rpc('latest_announcement')};
 const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>{['auth','intro','home','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false};
 
 const bdg=(x,best)=>(x.vip?'<b class="tag vip-tag" data-tooltip="VIP" tabindex="0">VIP</b>':'')+(x.dev?'<b class="tag dev" data-tooltip="Developer" tabindex="0">DEV</b>':'')+(x.friend?'<b class="tag friend-tag" data-tooltip="Friend" tabindex="0">FRIENDS</b>':'')+(best?'<b class="tag best-tag" data-tooltip="Best Player" tabindex="0">BEST PLAYER</b>':'');
+const badgeTag=b=>{if(b==null)return '';const label=typeof b==='string'||typeof b==='number'?String(b):tx(b.name_fr||b.name||b.id||'',b.name_en||b.name||b.id||'');const emoji=typeof b==='object'?b.emoji||'🏅':'';return `<b class="tag" title="${esc(label)}" data-tooltip="${esc(label)}" tabindex="0">${esc(emoji||label)}</b>`};
 async function load(){const b=await api('board');let t=[],v=[];try{t=await api('tags')}catch{}try{v=await rpc('board_vips')}catch{}const m=new Map(t.map(x=>[x.pseudo,x])),vm=new Map(v.map(x=>[x.pseudo,x.vip]));lastData={rows:b.map(x=>({...x,...(m.get(x.pseudo)||{}),vip:vm.get(x.pseudo)})),tags:t.map(x=>({...x,vip:vm.get(x.pseudo)}))};return lastData}
 const bestMs=rows=>{const v=rows.map(x=>Number(x.ms)).filter(Number.isFinite);return v.length?Math.min(...v):null};
 function renderCreator(){
@@ -165,7 +160,7 @@ function renderCreator(){
  const r=rows.find(x=>low(x.pseudo)==CREATOR),tg=tags.find(x=>low(x.pseudo)==CREATOR)||{};
  const hasTime=r&&Number.isFinite(Number(r.ms)),best=hasTime&&Number(r.ms)===bestMs(rows);
  const b={dev:tg.dev??r?.dev??true,friend:tg.friend??r?.friend,vip:tg.vip??r?.vip};
- $('#creator').innerHTML=`<img class="avatar" src="${CAT}" alt="enfantinapte"><div><b class="nm">${CREATOR}</b>${bdg(b,best)}<br><span class="rpo-tag">▶ READY PLAYER ONE</span>
+ $('#creator').innerHTML=`<img class="avatar" src="${CAT}" alt="enfantinapte"><div><b class="nm">${CREATOR}</b>${bdg(b,best)}<br>
  <p>${tx('Salut, moi c’est <b>enfantinapte</b> ! Je suis le créateur de The Three Keys, un petit jeu d’exploration que j’ai « vibecodé » : je pars d’une idée, je la teste, je corrige, et je recommence jusqu’à ce que ça devienne un vrai monde à fouiller. Pas de grosse équipe, juste de la curiosité et beaucoup d’essais. Un bug, une idée, un record battu ? Viens m’en parler ! Parfois, j’aimerais rembobiner le temps, juste pour retrouver le plaisir de jouer pour la première fois.','Hi, I’m <b>enfantinapte</b>! I made The Three Keys, a small exploration game I “vibecoded”: I start from an idea, test it, fix it, and repeat until it becomes a world worth searching. No big team, just curiosity and a lot of trial and error. Found a bug, have an idea, or beat a record? Come tell me! Sometimes I wish I could rewind time, just to feel what it was like to play for the first time.')}</p>
  <p>💬 Discord : <b>enfantinapte</b> · 💻 GitHub : <b><a href="https://github.com/georgelarue" target="_blank" rel="noopener">georgelarue</a></b></p>
  <small>${hasTime?'⏱ '+fmt(Number(r.ms)):`✉ <a href="mailto:${MAIL}">${MAIL}</a> · ${CREATOR}`}</small></div>`}
@@ -176,23 +171,19 @@ function setRun(r){run=r;off=r.now-Date.now();$('#kc').textContent=r.keys.length
 function tick(){clearInterval(iv);$('#timer').hidden=prefs.calm;const f=()=>{if(!prefs.calm)$('#timer').textContent=fmt(run.done?run.ms:Date.now()+off-run.started)};f();if(!run.done&&!prefs.calm)iv=setInterval(f,200)}
 function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);window.isDev=!!j.dev;show('home');applyPrefs();homeBoard();loadAnnouncement();if(!localStorage.getItem('ltk.languageChosen'))$('#languageWelcome').showModal()}
 async function loadAnnouncement(){try{const rows=await api('announcement'),a=Array.isArray(rows)?rows[0]:rows;if(a&&a.message){$('#announcementBox').style.display='block';$('#announcementText').textContent=a.message;$('#announcementDate').textContent=a.created_at?new Date(a.created_at).toLocaleString(prefs.lang):''}else $('#announcementBox').style.display='none'}catch{$('#announcementBox').style.display='none'}}
-async function openAdmin(){if(!window.isDev)return;try{const v=(await api('board')).filter(x=>Number.isFinite(Number(x.ms)));$('#adminTimes').innerHTML=v.length?v.map(x=>`<li>${esc(x.pseudo)} — ${fmt(Number(x.ms))}</li>`).join(''):'<li>—</li>';$('#adminMessage').textContent='';$('#adminPanel').showModal()}catch(e){$('#adminMessage').textContent=e.message}}
-$('#adminOpen').onclick=openAdmin;$('#adminClose').onclick=()=>$('#adminPanel').close();
-$('#sendAnnouncement').onclick=async()=>{if(!window.isDev)return;const message=$('#adminAnnouncement').value.trim();if(!message){$('#adminMessage').textContent=tx('Écris une annonce d’abord.','Write an announcement first.');return}try{await api('publishAnnouncement',{message});$('#adminAnnouncement').value='';$('#adminMessage').textContent=tx('Annonce publiée.','Announcement published.');loadAnnouncement()}catch(e){$('#adminMessage').textContent=e.message}};
 $('#confirmFirstLanguage').onclick=()=>{savePref('lang',$('#firstLanguage').value);localStorage.setItem('ltk.languageChosen','yes');$('#languageWelcome').close()};
 function mk(t){mode=t;$('#pseudo').hidden=t=='login';$('#pw').autocomplete=t=='login'?'current-password':'new-password';$('#tl').className=t=='login'?'on':'ghost';$('#tr').className=t=='login'?'ghost':'on';$('#err').textContent='';applyPrefs()}
 $('#tl').onclick=()=>mk('login');$('#tr').onclick=()=>mk('register');
 $('#f').onsubmit=async e=>{e.preventDefault();const em=$('#email').value.trim(),ps=$('#pseudo').value.trim(),pw=$('#pw').value;
 if(!em||!pw||(mode=='register'&&!ps)){$('#err').textContent=tx('Remplis tous les champs.','Please fill in all fields.');return}
 try{enter(await api(mode,mode=='login'?{id:em,password:pw}:{email:em,pseudo:ps,password:pw}))}catch(x){$('#err').textContent=x.message}};
-$('#out').onclick=()=>{sb.auth.signOut();clearInterval(iv);me='';run=null;window.isDev=false;$('#adminOpen').hidden=true;show('auth');board($('#b0'))};
+$('#out').onclick=()=>{sb.auth.signOut();clearInterval(iv);me='';run=null;window.isDev=false;show('auth');board($('#b0'))};
 $('#startHome').onclick=()=>play();$('#st').onclick=()=>play();
 $('#settingsHome').onclick=$('#settingsOpen').onclick=()=>$('#settings').showModal();$('#settingsClose').onclick=()=>$('#settings').close();
 $('#homeBtn').onclick=()=>{clearInterval(iv);show('home');homeBoard()};
 $('#pseudoSave').onclick=async()=>{const v=$('#pseudoEdit').value.trim(),msg=$('#pseudoMsg');msg.textContent='';if(v.length<2||v.length>20){msg.textContent=tx('Le pseudo doit contenir entre 2 et 20 caractères.','Username must be 2–20 characters.');return}
 try{const{data:{user}}=await sb.auth.getUser();if(!user)throw new Error(tx('Session introuvable. Reconnecte-toi.','Session not found. Log in again.'));const{error}=await sb.from('profiles').update({pseudo:v}).eq('id',user.id);if(error)throw error;me=v;$('#pseudoEdit').value='';msg.textContent=tx('Pseudo modifié !','Username updated!');applyPrefs();homeBoard()}catch(e){msg.textContent=e.message}};
-const ready=()=>{const r=$('#rpo');r.hidden=false;tone('key');setTimeout(()=>r.hidden=true,1700)};
-async function play(fresh){if(fresh||!run||run.done){setRun((await api('start',{})).run);hints=0;localStorage.setItem('ltk.hints','0');rpc('record_start').catch(()=>{});ready()}stack=[];show('game');draw('inside');tick()}
+async function play(fresh){if(fresh||!run||run.done){setRun((await api('start',{})).run);hints=0;localStorage.setItem('ltk.hints','0');rpc('record_start').catch(()=>{});tone('key')}stack=[];show('game');draw('inside');tick()}
 $('#again').onclick=async()=>{$('#m').close();await play(1)};
 async function finish(){$('#fin').textContent=fmt(run.ms);await recordFinish();await board($('#b2'));$('#m').showModal()}
 
@@ -344,20 +335,20 @@ const tabs=()=>{$('#boardTabs').innerHTML=KINDS.map(k=>`<button type="button" da
 $('#boardTabs').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;tabs();homeBoard()}};
 async function homeBoard(){const el=$('#bHome');
  try{const rows=await rpc('board_stats',{p_kind:kind}),K=KINDS.find(k=>k.id==kind);
-  el.innerHTML=rows.length?rows.map((x,i)=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${bdg(x,kind=='fastest'&&i==0)} ${(x.badges||[]).slice(0,6).join('')} : ${K.f(Number(x.value))}</li>`).join(''):`<li>${tx('Personne pour l’instant.','Nobody yet.')}</li>`}
+  el.innerHTML=rows.length?rows.map((x,i)=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${bdg(x,kind=='fastest'&&i==0)} ${(x.badges||[]).slice(0,6).map(badgeTag).join(' ')} : ${K.f(Number(x.value))}</li>`).join(''):`<li>${tx('Personne pour l’instant.','Nobody yet.')}</li>`}
  catch{if(kind=='fastest')board(el);else el.innerHTML=`<li>${tx('Mets à jour Supabase (fichier SQL) pour activer ce classement.','Update Supabase (SQL file) to enable this leaderboard.')}</li>`}}
 
 const Q=(id,e,fr,en,s,n,lt)=>({id,e,fr,en,s,n,lt});
 const QUESTS=[Q('first','🗝️','Termine la chasse une fois','Finish the hunt once','finishes',1),Q('hunter5','🏹','Trouve les trois clés 5 fois','Find the three keys 5 times','finishes',5),Q('hunter20','🏆','Trouve les trois clés 20 fois','Find the three keys 20 times','finishes',20),Q('persist','🔁','Lance 10 parties','Start 10 games','starts',10),Q('speed3','⚡','Termine en moins de 3 minutes','Finish in under 3 minutes','best_ms',180000,1),Q('speed90','🚀','Termine en moins de 1 min 30','Finish in under 1 min 30','best_ms',90000,1),Q('nohint','🧠','Termine sans aucun indice','Finish without any hint','hintless',1),Q('xmas','🎄','Termine la chasse en décembre','Finish the hunt in December','xmas',1),Q('loft','🕯️','Trouve le grenier secret','Find the secret attic'),Q('workshop','💻','Trouve l’atelier secret','Find the secret workshop'),Q('game_memory','🃏','Gagne au Memory de Noël','Win the Christmas memory'),Q('game_flakes','❄️','Attrape 15 flocons','Catch 15 snowflakes'),Q('game_simon','🎵','Réussis le Simon du coffre','Beat the chest Simon'),Q('game_elves','🧝','Chasse 8 lutins','Hunt 8 elves'),Q('allgames','👑','Gagne aux 4 mini-jeux','Win all 4 mini-games'),Q('solved','🔓','Trouve le mot de passe secret','Find the secret password')];
 async function openQuests(keep){const el=$('#questList');if(!keep){el.textContent='…';$('#redeemMsg').textContent=''}if(!$('#questsDlg').open)$('#questsDlg').showModal();
  try{const s=await rpc('my_stats'),have=new Set((s.badges||[]).map(b=>b.id));
-  $('#myBadges').innerHTML=(s.badges||[]).map(b=>`<span title="${esc(tx(b.name_fr,b.name_en))}" style="font-size:26px">${b.emoji}</span>`).join('')||'—';
+  $('#myBadges').innerHTML=(s.badges||[]).map(badgeTag).join(' ')||'—';
   el.innerHTML=QUESTS.map(q=>{const done=have.has(q.id),m=q.lt||!q.s?1:q.n,v=q.s&&!q.lt?Math.min(s[q.s]||0,q.n):(done?1:0);return `<div class="q${done?' done':''}"><span class="em">${q.e}</span><div style="flex:1"><b>${tx(q.fr,q.en)}</b><progress max="${m}" value="${v}"></progress></div><span>${done?'✅':q.lt&&s.best_ms?fmt(s.best_ms):v+'/'+m}</span></div>`}).join('')}
  catch{el.textContent=tx('Mets à jour Supabase (fichier SQL) pour activer les quêtes et badges.','Update Supabase (SQL file) to enable quests and badges.')}}
 $('#questsHome').onclick=()=>openQuests();$('#questsClose').onclick=()=>$('#questsDlg').close();
 const RE={invalid:['Code invalide','Invalid code'],used:['Code déjà utilisé','Code already used'],expired:['Code expiré','Code expired'],exhausted:['Code épuisé','Code used up']};
 $('#redeemBtn').onclick=async()=>{const c=$('#redeemInput').value.trim(),m=$('#redeemMsg');if(!c)return;
- try{const r=await rpc('redeem_code',{p_code:c});$('#redeemInput').value='';m.textContent='🎉 '+[r.badge?r.badge.emoji+' '+tx(r.badge.name_fr,r.badge.name_en):'',r.tag?'🏷 '+r.tag:'',r.note||''].filter(Boolean).join(' · ');if(r.tag){board($('#b0'));homeBoard()}openQuests(1)}
+ try{const r=await rpc('redeem_code',{p_code:c});$('#redeemInput').value='';m.textContent='🎉 '+[r.badge?r.badge.emoji+' '+tx(r.badge.name_fr,r.badge.name_en):'',r.tag?'🏷 '+r.tag:'',r.note||''].filter(Boolean).join(' · ');board($('#b0'));homeBoard();openQuests(1)}
  catch(e){const k=Object.keys(RE).find(k=>(e.message||'').includes(k));m.textContent=k?T(RE[k]):e.message}};
 
 const GAMES={
@@ -378,7 +369,7 @@ simon(a,win){const cols=['#d63a3a','#3a9d5d','#3a7bd5','#e8b923'],seq=[];let pos
   if(++pos==seq.length){lock=1;if(seq.length==5)return win();setTimeout(round,600)}};round()},
 elves(a,win){let s=0,n=0;a.innerHTML='<p id="gi">0/8</p><div class="mg" style="grid-template-columns:repeat(3,1fr)">'+'<button style="height:64px;font-size:30px;background:#e8f1f8;color:#222"></button>'.repeat(9)+'</div>';
  const bs=[...a.querySelectorAll('button')],t=setInterval(()=>{if(!bs[0].isConnected||++n>22){clearInterval(t);if(bs[0].isConnected)s>=8?win():$('#gi').textContent=tx('Raté, réessaie !','Missed, try again!');return}
-  bs.forEach(b=>b.textContent='');const b=bs[Math.random()*9|0];b.textContent='🧝';b.onclick=()=>{if(b.textContent){b.textContent='⭐';$('#gi').textContent=++s+'/8'}}},650)}};
+  bs.forEach(b=>b.textContent='');const b=bs[Math.random()*9|0];b.textContent='🧝';b.onclick=()=>{if(b.textContent&&s<8){b.textContent='⭐';$('#gi').textContent=++s+'/8';if(s===8){clearInterval(t);bs.forEach(button=>button.onclick=null);win()}}}},650)}};
 const GAMEDEF={memory:['🎁 Memory de Noël','🎁 Christmas memory'],flakes:['❄ Attrape les flocons','❄ Catch the snowflakes'],simon:['🎵 Simon du coffre','🎵 Chest Simon'],elves:['🧝 Chasse aux lutins','🧝 Elf hunt']};
 function openGame(n){const a=$('#gameArea');$('#gameTitle').textContent=T(GAMEDEF[n]);a.innerHTML='';a.onclick=null;
  GAMES[n](a,()=>{a.innerHTML='<p style="font:700 30px Caveat,cursive">🎉 '+tx('Gagné !','You won!')+'</p>';tone('key');grant('game_'+n)});$('#gameDlg').showModal()}
@@ -400,9 +391,9 @@ onkeydown=e=>{if(e.key==='Escape'&&!$('#game').hidden&&!document.querySelector('
 $('#stage').ondblclick=()=>{const s=$('#stage svg');if(s)s.setAttribute('viewBox','0 0 800 500')};
 
 const I18N={'#questsHome':['🏅 Quêtes & badges','🏅 Quests & badges'],'#questsTitle':['Quêtes & badges','Quests & badges'],'#redeemLabel':['Code à utiliser','Redeem a code'],'#redeemBtn':['Valider','Redeem'],'#questsClose':['Fermer','Close'],'#gameClose':['Fermer','Close'],'#weatherLabel':['Ambiance','Ambience'],'#settingsTitle':['Paramètres','Settings'],'#pseudoEditLabel':['Changer de pseudo','Change username'],'#pseudoSave':['Enregistrer','Save'],'#languageLabel':['Langue','Language'],'#soundLabel':['Sons satisfaisants','Satisfying sounds'],'#soundHelp':['Petits sons discrets lors des actions.','Soft little sounds for interactions.'],'#cursorLabel':['Curseur personnalisé','Custom cursor'],'#cursorHelp':['Un curseur en forme de petite clé.','A tiny key-shaped cursor.'],'#calmLabel':['Désactiver le speedrun','Disable speedrun'],'#calmHelp':['Mode exploration : masque le chrono. Le classement garde quand même ton temps.','Explore mode hides the timer. The leaderboard still stores your time.'],'#settingsClose':['Terminé','Done'],
-'#settingsOpen':['⚙ Paramètres','⚙ Settings'],'#settingsHome':['⚙ Paramètres','⚙ Settings'],'#adminOpen':['⚙ Panneau admin','⚙ Admin panel'],'#announcementTitle':['Annonce','Announcement'],'#adminTitle':['Panneau admin','Admin panel'],'#adminDescription':['Meilleurs temps des joueurs','Players’ best completion times'],'#adminLabel':['Annonce pour tous','Announcement for everyone'],'#sendAnnouncement':['Publier l’annonce','Publish announcement'],'#adminClose':['Fermer','Close'],
+'#settingsOpen':['⚙ Paramètres','⚙ Settings'],'#settingsHome':['⚙ Paramètres','⚙ Settings'],'#announcementTitle':['Annonce','Announcement'],
 '#languageWelcomeTitle':['Choisis une langue','Choose a language'],'#languageWelcomeText':['Choisis ta langue avant ta première aventure. Tu pourras la modifier dans les paramètres.','Choose your language before your first adventure. You can change it later in Settings.'],'#confirmFirstLanguage':['Continuer','Continue'],
-'#homeBtn':['Accueil','Home'],'#back':['Dézoomer','Back'],'#startHome':['Entrer dans l’aventure','Enter the adventure'],'#homeDesc':['Un monde illustré à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.','An illustrated world to explore, objects to move, and three mysterious keys to find.'],'#homeTip':['Astuce : maintiens le clic pour déplacer la caméra, molette pour zoomer, double-clic pour recentrer.','Tip: hold and drag to move the camera, wheel to zoom, double-click to reset.'],'#homeBoardTitle':['Classement','Leaderboard'],'#b0t':['Classement','Leaderboard'],'.bt':['Classement','Leaderboard'],'#homeTitle':['Bienvenue dans Les Trois Clés','Welcome to The Three Keys'],'#homeHi':['Prêt·e pour une petite exploration ?','Ready for a little exploration?'],'#tl':['Connexion','Log in'],'#tr':['Créer un compte','Create account'],'#email':['Email','Email'],'#pseudo':['Pseudo','Username'],'#pw':['Mot de passe','Password'],'#pseudoEdit':['Nouveau pseudo','New username'],'#adminAnnouncement':['Écris un message pour tous les joueurs...','Write a message for all players...'],'#out':['Quitter','Log out'],'#mTitle':['Les trois clés sont à toi !','All three keys are yours!'],'#again':['Rejouer','Play again'],
+'#homeBtn':['Accueil','Home'],'#back':['Dézoomer','Back'],'#startHome':['Entrer dans l’aventure','Enter the adventure'],'#homeDesc':['Un monde illustré à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.','An illustrated world to explore, objects to move, and three mysterious keys to find.'],'#homeTip':['Astuce : maintiens le clic pour déplacer la caméra, molette pour zoomer, double-clic pour recentrer.','Tip: hold and drag to move the camera, wheel to zoom, double-click to reset.'],'#homeBoardTitle':['Classement','Leaderboard'],'#b0t':['Classement','Leaderboard'],'.bt':['Classement','Leaderboard'],'#homeTitle':['Bienvenue dans Les Trois Clés','Welcome to The Three Keys'],'#homeHi':['Prêt·e pour une petite exploration ?','Ready for a little exploration?'],'#tl':['Connexion','Log in'],'#tr':['Créer un compte','Create account'],'#email':['Email','Email'],'#pseudo':['Pseudo','Username'],'#pw':['Mot de passe','Password'],'#pseudoEdit':['Nouveau pseudo','New username'],'#out':['Quitter','Log out'],'#mTitle':['Les trois clés sont à toi !','All three keys are yours!'],'#again':['Rejouer','Play again'],
 '#introText':['Explore la maison : clique sur la porte pour entrer, sur le portail pour sortir et sur la trappe pour descendre.','Explore the house: click the door to go in, the gate to go out and the hatch to go down.']};
 function applyPrefs(){
  document.documentElement.lang=prefs.lang;document.body.classList.toggle('custom-cursor',prefs.cursor);
@@ -411,7 +402,6 @@ function applyPrefs(){
  $('#hi').innerHTML=tx('Salut ','Hello ')+esc(me)+' !'+(window.isDev?' <b class="tag dev">DEV</b>':'');
  if(me)$('#homeHi').textContent=tx('Salut, ','Hello, ')+me+' !';
  $('#st').textContent=run&&!run.done?tx('Reprendre la chasse','Resume hunt'):tx('Commencer la chasse','Start the hunt');
- $('#adminOpen').hidden=!window.isDev;
  $('#soundToggle').checked=prefs.sound;$('#cursorToggle').checked=prefs.cursor;$('#calmToggle').checked=prefs.calm;$('#language').value=prefs.lang;$('#firstLanguage').value=prefs.lang;
  $('#weather').value=prefs.weather;[...$('#weather').options].forEach(o=>o.textContent=T(WL[o.value]));document.body.classList.toggle('xmas',prefs.weather=='christmas');fx();tabs();
  renderCreator();if(run&&!$('#game').hidden){tick();draw(cur)}}
