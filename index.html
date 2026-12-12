@@ -134,7 +134,7 @@ svg.sc .chalk text{fill:#f4f1e6}svg.sc .term text{fill:#7dffa8}
 <dialog id="gameDlg"><h2 id="gameTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><div id="gameArea"></div><button id="gameClose" class="ghost" type="button"></button></dialog>
 <dialog id="settings">
 <h2 id="settingsTitle" style="font:700 28px Caveat,cursive;margin:0 0 10px"></h2>
-<div class="setting-row" style="display:block"><label for="pseudoEdit" id="pseudoEditLabel"></label><div class="profile-edit"><input id="pseudoEdit" type="text" maxlength="20" autocomplete="nickname"><button id="pseudoSave" type="button"></button></div><p class="profile-msg" id="pseudoMsg" aria-live="polite"></p></div>
+<div class="setting-row" style="display:block"><label for="pseudoEdit" id="pseudoEditLabel"></label><div class="profile-edit"><input id="pseudoEdit" type="text" maxlength="16" autocomplete="nickname"><button id="pseudoSave" type="button"></button></div><p class="profile-msg" id="pseudoMsg" aria-live="polite"></p></div>
 <div class="setting-row"><label for="language" id="languageLabel"></label><select id="language"><option value="fr">Français</option><option value="en">English</option></select></div>
 <div class="setting-row"><div><label for="soundToggle" id="soundLabel"></label><p class="setting-help" id="soundHelp"></p></div><input id="soundToggle" type="checkbox"></div>
 <div class="setting-row"><div><label for="cursorToggle" id="cursorLabel"></label><p class="setting-help" id="cursorHelp"></p></div><input id="cursorToggle" type="checkbox"></div>
@@ -220,7 +220,7 @@ $('#collectionHome').onclick=()=>{show('secretCollection');loadBadgeCollection()
 $('#collectionBack').onclick=()=>show('home');
 $('#settingsHome').onclick=$('#settingsOpen').onclick=()=>$('#settings').showModal();$('#settingsClose').onclick=()=>$('#settings').close();
 $('#homeBtn').onclick=()=>{clearInterval(iv);show('home');homeBoard()};
-$('#pseudoSave').onclick=async()=>{const v=$('#pseudoEdit').value.trim(),msg=$('#pseudoMsg');msg.textContent='';if(v.length<2||v.length>20){msg.textContent=tx('Le pseudo doit contenir entre 2 et 20 caractères.','Username must be 2–20 characters.');return}
+$('#pseudoSave').onclick=async()=>{const v=$('#pseudoEdit').value.trim(),msg=$('#pseudoMsg');msg.textContent='';if(!/^[A-Za-z0-9_À-ÿ-]{2,16}$/.test(v)){msg.textContent=tx('Pseudo invalide : 2 à 16 lettres, chiffres, tirets ou tirets bas.','Invalid username: use 2–16 letters, numbers, hyphens or underscores.');return}
 try{const{data:{user}}=await sb.auth.getUser();if(!user)throw new Error(tx('Session introuvable. Reconnecte-toi.','Session not found. Log in again.'));const{error}=await sb.from('profiles').update({pseudo:v}).eq('id',user.id);if(error)throw error;me=v;$('#pseudoEdit').value='';msg.textContent=tx('Pseudo modifié !','Username updated!');applyPrefs();homeBoard()}catch(e){msg.textContent=e.message}};
 async function play(fresh){if(fresh||!run||run.done){setRun((await api('start',{})).run);hints=0;localStorage.setItem('ltk.hints','0');rpc('record_start').catch(()=>{});tone('key')}stack=[];show('game');draw('inside');tick()}
 $('#again').onclick=async()=>{$('#m').close();await play(1)};
