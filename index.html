@@ -1,3 +1,4 @@
+
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Les Trois Clés</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -28,15 +29,15 @@ svg.sc text{stroke:none;fill:var(--ink);font-family:Caveat,cursive}
 .h{cursor:pointer}.h:hover{filter:brightness(1.1)}
 dialog{border:2px solid var(--ink);border-radius:16px;max-width:400px;width:90%;padding:22px}dialog::backdrop{background:#0006}
 .dev{display:inline-block;background:#6fd36f;color:#222;border:2.5px solid #222;border-radius:10px;padding:0 9px;font:600 15px/1.35 Caveat,cursive;letter-spacing:.5px;box-shadow:2px 2px 0 #222;transform:rotate(-4deg);margin-left:4px;vertical-align:middle}
-input{color:#222;-webkit-text-fill-color:#222;caret-color:#222}
+input{color:#222!important;-webkit-text-fill-color:#222!important;caret-color:#222!important;user-select:text!important;-webkit-user-select:text!important;pointer-events:auto!important}
 .big{font:600 44px Caveat,cursive}
 </style></head><body>
 <header><div class="stamp"><svg width="48" height="48" viewBox="0 0 44 44" stroke="#222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="#222" stroke="none"/><circle cx="42.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="2.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="22" cy="22" r="17" fill="#fff" stroke="none"/><g transform="rotate(-40 22 22)" fill="none"><circle cx="13.5" cy="22" r="5" fill="#e8b923"/><circle cx="13.5" cy="22" r="1.7" fill="#fff"/><path d="M18.5 22H31.5M31.5 22v4.5M27 22v3.5"/></g></svg></div><h1>Les Trois Clés</h1><a id="out" hidden>Quitter</a></header>
 <main>
-<section id="auth" class="card"><div class="tabs"><button id="tl" class="on">Connexion</button><button id="tr" class="ghost">Créer un compte</button></div>
+<section id="auth" class="card"><div class="tabs"><button id="tl" type="button" class="on">Connexion</button><button id="tr" type="button" class="ghost">Créer un compte</button></div>
 <form id="f" novalidate>
-<input id="email" type="email" placeholder="Email" autocomplete="email">
-<input id="pseudo" placeholder="Pseudo" autocomplete="username" hidden>
+<input id="email" type="email" placeholder="Email" autocomplete="email" spellcheck="false">
+<input id="pseudo" type="text" placeholder="Pseudo" autocomplete="username" spellcheck="false" hidden>
 <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
 <div id="err"></div><button id="go" type="submit">Se connecter</button></form>
 <h2 style="margin-top:18px">Classement</h2><ol id="b0"></ol></section>
@@ -50,8 +51,13 @@ input{color:#222;-webkit-text-fill-color:#222;caret-color:#222}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-let tok=localStorage.tok,me='',run=null,off=0,stack=[],cur='town',mode='login',busy=0,iv;
-const sb=supabase.createClient(CFG.url,CFG.key);
+let me='',run=null,off=0,stack=[],cur='town',mode='login',busy=0,iv;
+const cfg=window.CFG;
+if(!window.supabase || !cfg || !cfg.url || !cfg.key){
+  $('#err').textContent="Configuration Supabase introuvable. Vérifie que config.js est bien publié à côté de index.html.";
+  throw new Error("Supabase ou config.js indisponible");
+}
+const sb=window.supabase.createClient(cfg.url,cfg.key);
 const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw new Error(error.message);return data};
 const api=async(p,b)=>{
 if(p=='register'){const{data,error}=await sb.auth.signUp({email:b.email,password:b.password,options:{data:{pseudo:b.pseudo}}});if(error)throw new Error(/Database/.test(error.message)?'Pseudo déjà pris ou invalide':error.message);if(!data.session)throw new Error('Compte créé : confirme ton email, puis connecte-toi');return{pseudo:b.pseudo,run:null,token:1}}
@@ -71,8 +77,8 @@ function mk(t){const m={login:1,register:0};mode=t;$('#email').hidden=false;$('#
 $('#tl').onclick=()=>mk('login');$('#tr').onclick=()=>mk('register');
 $('#f').onsubmit=async e=>{e.preventDefault();const em=$('#email').value.trim(),ps=$('#pseudo').value.trim(),pw=$('#pw').value;
 if(!em||!pw||(mode=='register'&&!ps)){$('#err').textContent='Remplis tous les champs.';return}
-try{const j=await api(mode,mode=='login'?{id:em,password:pw}:{email:em,pseudo:ps,password:pw});tok=localStorage.tok=j.token;enter(j)}catch(x){$('#err').textContent=x.message}};
-$('#out').onclick=()=>{sb.auth.signOut();localStorage.removeItem('tok');tok=null;clearInterval(iv);show('auth');board($('#b0'))};
+try{const j=await api(mode,mode=='login'?{id:em,password:pw}:{email:em,pseudo:ps,password:pw});enter(j)}catch(x){$('#err').textContent=x.message}};
+$('#out').onclick=()=>{sb.auth.signOut();clearInterval(iv);me='';run=null;show('auth');board($('#b0'))};
 async function play(fresh){if(fresh||!run||run.done){setRun((await api('start',{})).run)}stack=[];show('game');draw('town');tick()}
 $('#st').onclick=()=>play();
 $('#again').onclick=async()=>{$('#m').close();await play(1)};
@@ -105,14 +111,12 @@ return R(0,0,800,500,'#f7e9d6')+C(730,55,30,'#ffd36b')+P('M120 60q20-25 45-5q25-
 +R(120,405,90,35,'#c0453a')+R(115,395,14,45,'#c0453a')+E(185,396,12,8,'#f2a65a')+R(225,385,40,55,'#9b5a44')+R(233,405,24,35,'#2d2733')+P('M245 438q-8-14 0-22q8 8 0 22','#ff9a3c')+W(160,364,46,34)+C(285,372,10,'#fff')+P('M285 372v-6M285 372l5 3')
 +R(104,380,22,60,'#8a5a3b')+R(405,404,76,36,'#9fb7e0')+R(445,362,32,42,'#e8e8f0')+R(408,372,30,26,'#fff')+P('M425 340v18','none')+C(425,362,9,'#ffe27a')
 +R(404,386,36,6,'#c9a36b')+E(275,438,8,4,'#7fb77e')+P('M275 434q-6-12 0-18M275 434q8-10 4-16')
-
 +E(150,478,26,14,'#a8764a')+E(210,480,24,12,'#a8764a')+rep(5,i=>rep(3,j=>C(300+i*26,462+j*10,6,'#8ad1b0')))+P('M120 455l30 20M120 455l-10 30')+R(440,460,40,30,'#7a5a3a')
 +R(560,230,210,210,'#c97b7b')+`<polygon points="545,230 665,160 785,230" fill="#9b5a44"/>`+R(700,150,26,50,'#b0605a')+R(640,370,50,70,'#8a5a3b')+C(680,408,3,'#ffe27a')
 +W(580,260,50,50)+W(700,260,50,50)
 +G('neighbor',R(620,306,90,60,'#ffe9a0')+R(630,325,70,35,'#a9dbe6')+E(650,343,8,4,'#f2a65a')+P('M620 306H710'),'Chez les voisins')
 +R(38,350,14,90,'#8a5a3b')+C(45,320,44,'#8fc08a')+G('nest',E(60,300,16,7,'#c9a36b'),'Un nid')
 +P('M10 330H88')+R(20,332,12,18,'#c0453a')+R(40,332,12,22,'#9fb7e0')+R(60,332,12,16,'#fff')+L(20,40,'Une maison. Des milliers de détails.',30)}},
-
 room:{t:'La chambre',s:()=>R(0,0,800,500,'#f6e7c8')+R(0,380,800,120,'#c99e6b')+P('M0 380H800')
 +R(60,70,130,150,'#bfe3f0')+P('M125 70v150M60 145h130')+E(400,440,260,36,'#e5a9a0')
 +R(40,290,320,80,'#9fb7e0')+R(46,270,90,42,'#fff')+R(30,365,16,30,'#8a5a3b')+R(354,365,16,30,'#8a5a3b')+G('dust',R(62,374,288,24,'#2d2733'),'Sous le lit')
@@ -150,7 +154,7 @@ $('#stage').onclick=async e=>{if(busy)return;const h=e.target.closest('.h');if(!
 try{if(h.dataset.key){const j=await api('key',{n:+h.dataset.key});h.animate([{opacity:1},{opacity:0}],{duration:400});setRun(j.run);tick();if(run.done)setTimeout(finish,600)}
 else{stack.push(cur);await nav(h.dataset.go,h)}}catch(x){}busy=0};
 $('#back').onclick=async()=>{if(busy||!stack.length)return;busy=1;await nav(stack.pop(),null,true);busy=0};
-onkeydown=e=>e.key=='Escape'&&!$('#game').hidden&&$('#back').click();
+onkeydown=e=>{if(e.key==='Escape'&&!$('#game').hidden){e.preventDefault();$('#back').click();}};
 (async()=>{board($('#b0'));const{data}=await sb.auth.getSession();if(data.session)try{enter(await api('me'))}catch{}})();
 $('#stage').addEventListener('wheel',e=>{const s=$('#stage svg');if(!s)return;e.preventDefault();const v=s.viewBox.baseVal,f=e.deltaY<0?.85:1.18,w=Math.min(800,Math.max(120,v.width*f)),q=w*.625,r=s.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;v.x=Math.max(0,Math.min(800-w,v.x+(v.width-w)*px));v.y=Math.max(0,Math.min(500-q,v.y+(v.height-q)*py));v.width=w;v.height=q},{passive:false});
 </script></body></html>
