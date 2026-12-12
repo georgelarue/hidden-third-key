@@ -56,6 +56,7 @@ svg.sc text{stroke:none;fill:#222;font-family:Caveat,cursive;font-weight:700;pai
 .dev{background:#6fd36f;color:#222;transform:rotate(-4deg)}.friend-tag{background:#75c9ff;color:#102b46}.best-tag{background:#ffd45e;color:#493400}
 .tag::after{content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + 9px);z-index:50;padding:5px 9px;border:1px solid #555;border-radius:7px;background:#171717;color:#fff;font:600 12px/1.25 Inter,system-ui,sans-serif;white-space:nowrap;opacity:0;transform:translate(-50%,4px);pointer-events:none;transition:.18s}
 .tag:hover::after,.tag:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.xmas-tag{background:#c73535;color:#fff}.santa-n{position:relative;display:inline-block}.santa-hat{position:absolute;top:-9px;left:0;font:10px/1 sans-serif;transform:rotate(-16deg)}
 .profile-edit{display:flex;gap:8px;align-items:center}.profile-edit input{margin:0;min-width:0}.profile-edit button{width:auto;margin:0;white-space:nowrap}
 .profile-msg{font-size:13px;min-height:1.3em;margin:4px 0;color:#356b3b}
 .big{font:700 44px Caveat,cursive}
@@ -105,11 +106,12 @@ svg.sc .chalk text{fill:#f4f1e6}svg.sc .term text{fill:#7dffa8}
 <section id="home" class="card" hidden>
 <div class="home-mark" aria-hidden="true">🗝️ ✦ 🗝️</div>
 <h2 id="homeTitle"></h2><p id="homeHi"></p><p id="homeDesc"></p>
+<div id="allTimeBest" class="setting-row" style="display:block;text-align:left"><b id="allTimeBestTitle"></b><div id="allTimeBestPlayer" style="margin-top:6px"></div></div>
 <div id="announcementBox" class="setting-row" style="display:none;text-align:left;margin-top:16px"><div><b id="announcementTitle"></b><p id="announcementText" style="margin:4px 0"></p><small id="announcementDate"></small></div></div>
-<div class="home-actions"><button id="startHome" type="button"></button><button id="settingsHome" type="button" class="ghost"></button><button id="questsHome" type="button" class="ghost"></button></div>
+<div class="home-actions"><button id="startHome" type="button"></button><button id="settingsHome" type="button" class="ghost"></button><button id="questsHome" type="button" class="ghost"></button><button id="leaderboardHome" type="button" class="ghost"></button></div>
 <p class="home-note" id="homeTip"></p>
-<h2 id="homeBoardTitle" style="margin-top:22px"></h2><div class="tabs2" id="boardTabs"></div><ol id="bHome" style="text-align:left"></ol>
 </section>
+<section id="leaderboardPage" class="card" hidden><h2 id="leaderboardTitle"></h2><div class="tabs2" id="boardTabs"></div><ol id="bHome" style="text-align:left"></ol><button id="leaderboardBack" type="button" class="ghost"></button></section>
 <section id="intro" class="card" hidden><h2 id="hi"></h2><p id="introText"></p><button id="st"></button><h2 style="margin-top:18px" class="bt"></h2><ol id="b1"></ol></section>
 <section id="game" hidden><div id="hud"><button id="homeBtn" class="ghost" type="button"></button><button id="back" class="ghost"></button><button id="hintBtn" class="ghost" type="button" title="Hint">💡</button><div id="crumb"></div><span id="kc">0/3</span><div class="slot" id="s1">🗝</div><div class="slot" id="s2">🗝</div><div class="slot" id="s3">🗝</div><div id="timer">0:00.0</div></div>
 <div id="stage"></div></section>
@@ -131,7 +133,7 @@ svg.sc .chalk text{fill:#f4f1e6}svg.sc .term text{fill:#7dffa8}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-let me='',run=null,off=0,stack=[],cur='inside',mode='login',busy=0,iv,dragState=null,cameraPan=null,lastData={rows:[],tags:[]};
+let me='',run=null,off=0,stack=[],cur='inside',mode='login',busy=0,iv,dragState=null,cameraPan=null,mustacheRevealed=false,lastData={rows:[],tags:[]};
 const KEY={lang:'ltk.lang',sound:'ltk.sound',cursor:'ltk.cursor',calm:'ltk.calm',weather:'ltk.weather'};
 const prefs={lang:localStorage.getItem(KEY.lang)||'en',sound:localStorage.getItem(KEY.sound)!=='off',cursor:localStorage.getItem(KEY.cursor)!=='off',calm:localStorage.getItem(KEY.calm)==='on',weather:localStorage.getItem(KEY.weather)||(new Date().getMonth()==11?'christmas':'sunny')};let hints=+localStorage.getItem('ltk.hints')||0;
 const tx=(fr,en)=>prefs.lang==='en'?en:fr, T=p=>Array.isArray(p)?tx(p[0],p[1]):p;
@@ -149,7 +151,7 @@ if(p=='key')return{run:await rpc('collect_key',{n:b.n})};
 if(p=='board')return rpc('board');if(p=='tags')return rpc('board_tags');if(p=='announcement')return rpc('latest_announcement')};
 const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const show=v=>{['auth','intro','home','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false};
+const show=v=>{['auth','intro','home','leaderboardPage','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false};
 
 const bdg=(x,best)=>(x.vip?`<b class="tag vip-tag" title="${tx('Joueur VIP','VIP player')}" data-tooltip="${tx('Joueur VIP','VIP player')}" tabindex="0">VIP</b>`:'')+(x.dev?`<b class="tag dev" title="${tx('A développé le site','Developed the site')}" data-tooltip="${tx('A développé le site','Developed the site')}" tabindex="0">DEV</b>`:'')+(x.friend?`<b class="tag friend-tag" title="${tx('Ami avec le développeur','Friend of the developer')}" data-tooltip="${tx('Ami avec le développeur','Friend of the developer')}" tabindex="0">FRIENDS</b>`:'')+(best?`<b class="tag best-tag" title="${tx('Meilleur joueur','Best player')}" data-tooltip="${tx('Meilleur joueur','Best player')}" tabindex="0">BEST PLAYER</b>`:'');
 const BADGE_INFO={
@@ -160,7 +162,7 @@ const BADGE_INFO={
  speed3:{tag:['ÉCLAIR','LIGHTNING'],tip:['A terminé la chasse en moins de 3 minutes','Finished the hunt in under 3 minutes'],color:'best-tag'},
  speed90:{tag:['FULGURANT','BLAZING'],tip:['A terminé la chasse en moins de 1 min 30','Finished the hunt in under 1 minute 30'],color:'vip-tag'},
  nohint:{tag:['SANS INDICE','NO HINTS'],tip:['A terminé la chasse sans indice','Finished the hunt without hints'],color:'friend-tag'},
- xmas:{tag:['NOËL','CHRISTMAS'],tip:['A terminé la chasse en décembre','Finished the hunt in December'],color:'dev'},
+ xmas:{tag:['NOËL','CHRISTMAS'],tip:['A terminé la chasse en décembre','Finished the hunt in December'],color:'xmas-tag',santa:true},
  loft:{tag:['GRENIER','ATTIC'],tip:['A découvert le grenier secret','Discovered the secret attic'],color:'best-tag'},
  workshop:{tag:['ATELIER','WORKSHOP'],tip:['A découvert l’atelier secret','Discovered the secret workshop'],color:'friend-tag'},
  game_memory:{tag:['MEMORY','MEMORY'],tip:['A gagné le Memory de Noël','Won the Christmas memory game'],color:'vip-tag'},
@@ -168,10 +170,11 @@ const BADGE_INFO={
  game_simon:{tag:['SIMON','SIMON'],tip:['A réussi le Simon du coffre','Won the chest Simon game'],color:'dev'},
  game_elves:{tag:['ELFES','ELVES'],tip:['A gagné le jeu des elfes','Won the elf game'],color:'best-tag'},
  allgames:{tag:['ROI DES JEUX','GAME KING'],tip:['A gagné aux quatre mini-jeux','Won all four mini-games'],color:'vip-tag'},
- christmas_gift:{tag:['CADEAU','GIFT'],tip:['A obtenu le cadeau de Noël','Received the Christmas gift'],color:'dev'},
- solved:{tag:['ÉNIGME','RIDDLE'],tip:['A résolu l’énigme avec un code','Solved the riddle with a code'],color:'friend-tag'}
+ christmas_gift:{tag:['CADEAU','GIFT'],tip:['A obtenu le cadeau de Noël','Received the Christmas gift'],color:'xmas-tag'},
+ solved:{tag:['ÉNIGME','RIDDLE'],tip:['A résolu l’énigme avec un code','Solved the riddle with a code'],color:'friend-tag'},
+ mustache_revealed:{tag:['MOUSTACHE DÉVOILÉE','MUSTACHE REVEALED'],tip:['A dévoilé la moustache de Monsieur Moustache','Revealed Mr. Moustache’s moustache'],color:'best-tag'}
 };
-const badgeTag=b=>{if(b==null)return '';const id=typeof b==='string'?b:b.id,info=BADGE_INFO[id];const label=info?T(info.tag):typeof b==='string'||typeof b==='number'?String(b):tx(b.name_fr||b.name||id||'',b.name_en||b.name||id||'');const tooltip=info?T(info.tip):label;return `<b class="tag ${info?.color||'best-tag'}" title="${esc(tooltip)}" data-tooltip="${esc(tooltip)}" tabindex="0">${esc(label)}</b>`};
+const badgeTag=b=>{if(b==null)return '';const id=typeof b==='string'?b:b.id,info=BADGE_INFO[id];const label=info?T(info.tag):typeof b==='string'||typeof b==='number'?String(b):tx(b.name_fr||b.name||id||'',b.name_en||b.name||id||'');const tooltip=info?T(info.tip):label,markup=info?.santa?`<span class="santa-n">${esc(label.charAt(0))}<span class="santa-hat" aria-hidden="true">🎅</span></span>${esc(label.slice(1))}`:esc(label);return `<b class="tag ${info?.color||'best-tag'}" title="${esc(tooltip)}" data-tooltip="${esc(tooltip)}" tabindex="0">${markup}</b>`};
 async function load(){const b=await api('board');let t=[],v=[];try{t=await api('tags')}catch{}try{v=await rpc('board_vips')}catch{}const m=new Map(t.map(x=>[x.pseudo,x])),vm=new Map(v.map(x=>[x.pseudo,x.vip]));lastData={rows:b.map(x=>({...x,...(m.get(x.pseudo)||{}),vip:vm.get(x.pseudo)})),tags:t.map(x=>({...x,vip:vm.get(x.pseudo)}))};return lastData}
 const bestMs=rows=>{const v=rows.map(x=>Number(x.ms)).filter(Number.isFinite);return v.length?Math.min(...v):null};
 function renderCreator(){
@@ -188,7 +191,7 @@ async function board(el){try{const{rows}=await load(),best=bestMs(rows);
 
 function setRun(r){run=r;off=r.now-Date.now();$('#kc').textContent=r.keys.length+'/3';[1,2,3].forEach(n=>$('#s'+n).classList.toggle('on',r.keys.includes(n)))}
 function tick(){clearInterval(iv);$('#timer').hidden=prefs.calm;const f=()=>{if(!prefs.calm)$('#timer').textContent=fmt(run.done?run.ms:Date.now()+off-run.started)};f();if(!run.done&&!prefs.calm)iv=setInterval(f,200)}
-function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);window.isDev=!!j.dev;show('home');applyPrefs();homeBoard();loadAnnouncement();if(!localStorage.getItem('ltk.languageChosen'))$('#languageWelcome').showModal()}
+function enter(j){me=j.pseudo;run=j.run;mustacheRevealed=localStorage.getItem('ltk.mustache.'+me)==='yes';if(run)setRun(run);window.isDev=!!j.dev;show('home');applyPrefs();loadAnnouncement();if(!localStorage.getItem('ltk.languageChosen'))$('#languageWelcome').showModal()}
 async function loadAnnouncement(){try{const rows=await api('announcement'),a=Array.isArray(rows)?rows[0]:rows;if(a&&a.message){$('#announcementBox').style.display='block';$('#announcementText').textContent=a.message;$('#announcementDate').textContent=a.created_at?new Date(a.created_at).toLocaleString(prefs.lang):''}else $('#announcementBox').style.display='none'}catch{$('#announcementBox').style.display='none'}}
 $('#confirmFirstLanguage').onclick=()=>{savePref('lang',$('#firstLanguage').value);localStorage.setItem('ltk.languageChosen','yes');$('#languageWelcome').close()};
 function mk(t){mode=t;$('#pseudo').hidden=t=='login';$('#pw').autocomplete=t=='login'?'current-password':'new-password';$('#tl').className=t=='login'?'on':'ghost';$('#tr').className=t=='login'?'ghost':'on';$('#err').textContent='';applyPrefs()}
@@ -198,13 +201,15 @@ if(!em||!pw||(mode=='register'&&!ps)){$('#err').textContent=tx('Remplis tous les
 try{enter(await api(mode,mode=='login'?{id:em,password:pw}:{email:em,pseudo:ps,password:pw}))}catch(x){$('#err').textContent=x.message}};
 $('#out').onclick=()=>{sb.auth.signOut();clearInterval(iv);me='';run=null;window.isDev=false;show('auth');board($('#b0'))};
 $('#startHome').onclick=()=>play();$('#st').onclick=()=>play();
+$('#leaderboardHome').onclick=()=>{show('leaderboardPage');homeBoard()};
+$('#leaderboardBack').onclick=()=>show('home');
 $('#settingsHome').onclick=$('#settingsOpen').onclick=()=>$('#settings').showModal();$('#settingsClose').onclick=()=>$('#settings').close();
 $('#homeBtn').onclick=()=>{clearInterval(iv);show('home');homeBoard()};
 $('#pseudoSave').onclick=async()=>{const v=$('#pseudoEdit').value.trim(),msg=$('#pseudoMsg');msg.textContent='';if(v.length<2||v.length>20){msg.textContent=tx('Le pseudo doit contenir entre 2 et 20 caractères.','Username must be 2–20 characters.');return}
 try{const{data:{user}}=await sb.auth.getUser();if(!user)throw new Error(tx('Session introuvable. Reconnecte-toi.','Session not found. Log in again.'));const{error}=await sb.from('profiles').update({pseudo:v}).eq('id',user.id);if(error)throw error;me=v;$('#pseudoEdit').value='';msg.textContent=tx('Pseudo modifié !','Username updated!');applyPrefs();homeBoard()}catch(e){msg.textContent=e.message}};
 async function play(fresh){if(fresh||!run||run.done){setRun((await api('start',{})).run);hints=0;localStorage.setItem('ltk.hints','0');rpc('record_start').catch(()=>{});tone('key')}stack=[];show('game');draw('inside');tick()}
 $('#again').onclick=async()=>{$('#m').close();await play(1)};
-async function finish(){$('#fin').textContent=fmt(run.ms);await recordFinish();await board($('#b2'));$('#m').showModal()}
+async function finish(){$('#fin').textContent=fmt(run.ms);await recordFinish();await board($('#b2'));loadAllTimeBest();$('#m').showModal()}
 
 const attr=(a,s)=>a.replace('/>',s+'/>');
 const R=(x,y,w,h,f='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}"/>`;
@@ -219,7 +224,7 @@ const L=(x,y,fr,en,s=24)=>`<text x="${x}" y="${y}" font-size="${s}">${tx(fr,en)}
 const CL=(x,y,s,c='')=>`<g transform="translate(${x},${y}) scale(${s})"><path class="cloud ${c}" d="M0 0q-6-20 14-22q8-20 30-8q22-8 30 12q18 2 14 18z" fill="#fff"/></g>`;
 const G=(go,inner,title)=>`<g class="h" data-go="${go}"><title>${T(title)}</title>${inner}</g>`;
 const K=(n,x,y,s,r=0)=>`<g class="h key-glow" data-key="${n}" transform="translate(${x},${y}) rotate(${r}) scale(${s})"><title>${tx('Une clé !','A key!')}</title><rect x="-18" y="-18" width="84" height="38" fill="#fff" fill-opacity="0" stroke="none"/>${NS(C(0,0,18,'rgba(255,230,120,.35)'))}${C(0,0,10,'#e8b923')}${C(0,0,3.5,'#fff')}${P('M10 0H54M42 0V11M51 0V9')}<path class="spark" d="M-20 -16l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" stroke="none"/></g>`;
-const D=(x,y,inner,label)=>`<g class="drag-item" data-drag tabindex="0" transform="translate(${x},${y})"><title>${tx('Faire glisser : ','Drag: ')}${T(label)}</title>${inner}</g>`;
+const D=(x,y,inner,label,id='')=>`<g class="drag-item" data-drag="${id}" data-base-transform="translate(${x},${y})" data-offset-x="0" data-offset-y="0" tabindex="0" transform="translate(${x},${y})"><title>${tx('Faire glisser : ','Drag: ')}${T(label)}</title>${inner}</g>`;
 const B=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})">${E(0,0,46,28,'#b8b2bd')}${P('M-40 -4q20-26 40-4M-30 10q25 15 55 0M-10 -14q15 20 38 6')}</g>`;
 const W=(x,y,w,h)=>R(x,y,w,h,'url(#sky)')+P(`M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}`)+NS(PG(`${x+6},${y+h-6} ${x+6},${y+h-26} ${x+26},${y+6} ${x+40},${y+6}`,'rgba(255,255,255,.45)'));
 const back=(go,fr,en)=>G(go,R(24,24,150,48,'#fff8dc')+L(40,56,fr,en,24)+P('M150 48H182m-10-8 10 8-10 8','none'),[fr,en]);
@@ -232,7 +237,7 @@ const fish=(x,y,c)=>`<g transform="translate(${x},${y})">${E(0,0,26,12,c)}${P('M
 
 const S={
 inside:{t:['La maison','The house'],s:()=>R(0,0,800,500,'url(#sky)')
-+`<g class="spin" style="transform-origin:700px 70px">${P('M700 20v-12M700 120v12M650 70h-12M750 70h12M665 35l-8-8M735 105l8 8M735 35l8-8M665 105l-8 8')}</g>`+C(700,70,32,'#ffd45e')
++`<g class="spin">${P('M700 20v-12M700 120v12M650 70h-12M750 70h12M665 35l-8-8M735 105l8 8M735 35l8-8M665 105l-8 8')}</g>`+C(700,70,32,'#ffd45e')
 +CL(90,100,1.4)+CL(380,60,1,'slow')+CL(520,140,.8)
 +P('M0 350Q200 290 400 345T800 330V500H0Z','url(#grass)')+P('M300 500Q320 440 335 410H395Q395 450 440 500Z','#ead7b5')
 +R(120,205,500,205,'#f6dcb4')+sh(120,380,500,30)+R(500,95,36,70,'#b0605a')
@@ -269,13 +274,13 @@ dust:{t:['Sous le lit','Under the bed'],s:()=>R(0,0,800,500,'url(#night)')+R(0,4
 
 tv:{t:['La télé : Détective Moustache','TV: Detective Moustache'],s:()=>R(0,0,800,500,'#ffd9a0')+R(0,390,800,110,'#e8b56e')+R(150,20,500,56,'#fff')+L(180,58,'DÉTECTIVE MOUSTACHE · ép. 7','DETECTIVE MOUSTACHE · ep. 7',32)
 +R(205,310,190,180,'#6a5a8a')+P('M300 310l-24 60 24 120 24-120z','#e8e0f0')+R(244,150,112,70,'#3d3158')+E(300,214,92,15,'#3d3158')+C(300,260,58,'#f2c9a0')
-+`<g class="blink" style="transform-origin:300px 250px">${C(278,250,6,'#222')+C(322,250,6,'#222')}</g>`+P('M250 284q50-30 100 0q-50 16-100 0','#3a2a1a')
++`<g class="blink">${C(278,250,6,'#222')+C(322,250,6,'#222')}</g>`+D(250,270,P('M0 14q50-30 100 0q-50 16-100 0','#3a2a1a'),['Retirer la moustache','Remove the moustache'],'mustache')
 +C(480,310,40,'rgba(190,230,250,.6)')+P('M509 339l42 46','none')+R(560,380,210,14,'#8a5a3b')
 +G('tv2',R(610,296,100,76,'#6b5a4a')+R(620,305,64,54,'#bfe3d0')+C(698,320,4,'#e8b923'),['Une petite télé','A small TV'])},
 
 tv2:{t:['La télé dans la télé','The TV inside the TV'],s:()=>R(0,0,800,500,'#d8efc8')+E(400,420,360,70,'#8fc08a')+L(230,56,'Escargot TV · saison 2','SNAIL TV · season 2',36)
 +E(290,385,120,32,'#f2c9a0')+P('M205 365q-30-52-12-90M224 360q-20-58 0-96')+C(190,268,6,'#222')+C(232,260,6,'#222')
-+C(400,300,98,'#e9b87a')+`<g class="spin fast" style="transform-origin:400px 300px">${P('M400 300a8 8 0 0 1 16 0a16 16 0 0 1-32 0a24 24 0 0 1 48 0a32 32 0 0 1-64 0a40 40 0 0 1 80 0a48 48 0 0 1-96 0')}</g>`
++C(400,300,98,'#e9b87a')+`<g class="spin fast">${P('M400 300a8 8 0 0 1 16 0a16 16 0 0 1-32 0a24 24 0 0 1 48 0a32 32 0 0 1-64 0a40 40 0 0 1 80 0a48 48 0 0 1-96 0')}</g>`
 +K(2,392,300,.24,-20)},
 
 garden:{t:['Le jardin','The garden'],s:()=>R(0,0,800,500,'url(#sky)')+CL(120,90,1.2)+CL(520,70,.9,'slow')
@@ -294,7 +299,7 @@ garden:{t:['Le jardin','The garden'],s:()=>R(0,0,800,500,'url(#sky)')+CL(120,90,
 +L(250,50,'Le jardin est calme. Quelque chose dort près de la clôture.','The garden is quiet. Something sleeps near the fence.',24)},
 
 doghouse:{t:['La niche du chien','The doghouse'],s:()=>R(0,0,800,500,'#7dbb77')+R(0,410,800,90,'#8b684b')+R(130,100,540,310,'#b66a45')+PG('90,130 400,25 710,130','#7b4437')+R(310,245,180,165,'#332b2a')
-+`<g class="breathe" style="transform-origin:400px 400px">${E(400,372,80,40,'#b98a62')+C(355,322,48,'#b98a62')+P('M322 292q-24 16-14 52','#8a5a3b')+P('M338 318q8-6 16 0M366 318q8-6 16 0')+E(355,342,22,12,'#f3d8bd')+C(355,337,7,'#332b2a')}</g>`
++`<g class="breathe">${E(400,372,80,40,'#b98a62')+C(355,322,48,'#b98a62')+P('M322 292q-24 16-14 52','#8a5a3b')+P('M338 318q8-6 16 0M366 318q8-6 16 0')+E(355,342,22,12,'#f3d8bd')+C(355,337,7,'#332b2a')}</g>`
 +`<g class="zz"><text x="420" y="300" font-size="40">Z</text></g><g class="zz" style="animation-delay:1s"><text x="460" y="270" font-size="30">z</text></g>`
 +X(PG('325,284 355,236 385,290','#d63a3a')+R(320,282,70,10,'#fff')+C(355,236,7,'#fff'))+E(160,435,48,18,'#c7a6a0')+back('garden','Retour','Back to the garden')+L(220,72,'Un gardien somnolent veille.','A sleepy guard is keeping watch.',27)},
 
@@ -338,7 +343,7 @@ workshop:{t:['L’atelier secret','The secret workshop'],s:()=>R(0,0,800,500,'#2
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)};
 const copy=async v=>{try{await navigator.clipboard.writeText(v);toast('📋 '+tx('Copié : ','Copied: ')+v)}catch{toast(v)}};
 const announce=r=>((r&&r.new_badges)||[]).forEach((b,i)=>setTimeout(()=>{toast(b.emoji+' '+tx('Nouveau badge : ','New badge: ')+tx(b.name_fr,b.name_en));tone('key')},i*3200));
-const grant=async id=>{try{announce(await rpc('grant_badge',{p_id:id}))}catch{}};
+const grant=async id=>{try{announce(await rpc('grant_badge',{p_id:id}))}catch(e){toast(tx('Impossible d’enregistrer le badge : ','Could not save badge: ')+e.message)}};
 const ENTER={loft:()=>grant('loft'),workshop:()=>grant('workshop')};
 const recordFinish=async()=>{try{announce(await rpc('record_finish',{p_hints:hints}))}catch{}};
 const HINTS=[['Fouille là où la poussière dort.','Search where the dust sleeps.'],['Regarde dans un écran… dans un écran.','Look inside a screen… inside a screen.'],['Paulo aime les poissons. Et le sable cache des choses.','Paulo loves fish. And sand hides things.']];
@@ -356,9 +361,14 @@ async function homeBoard(){const el=$('#bHome');
  try{const rows=await rpc('board_stats',{p_kind:kind}),K=KINDS.find(k=>k.id==kind);
   el.innerHTML=rows.length?rows.map((x,i)=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${bdg(x,kind=='fastest'&&i==0)} ${(x.badges||[]).slice(0,6).map(badgeTag).join(' ')} : ${K.f(Number(x.value))}</li>`).join(''):`<li>${tx('Personne pour l’instant.','Nobody yet.')}</li>`}
  catch{if(kind=='fastest')board(el);else el.innerHTML=`<li>${tx('Mets à jour Supabase (fichier SQL) pour activer ce classement.','Update Supabase (SQL file) to enable this leaderboard.')}</li>`}}
+async function loadAllTimeBest(){const el=$('#allTimeBestPlayer');el.textContent='…';
+ try{const rows=await rpc('board_stats',{p_kind:'fastest'}),player=rows[0];
+  if(!player){el.textContent=tx('Aucun record pour le moment.','No record yet.');return}
+  el.innerHTML=`<b>${esc(player.pseudo)}</b>${bdg(player,true)} ${(player.badges||[]).slice(0,6).map(badgeTag).join(' ')}<br><small>⏱ ${fmt(Number(player.value))}</small>`
+ }catch(e){el.textContent=tx('Classement indisponible : ','Leaderboard unavailable: ')+e.message}}
 
 const Q=(id,e,fr,en,s,n,lt)=>({id,e,fr,en,s,n,lt});
-const QUESTS=[Q('first','🗝️','Termine la chasse une fois','Finish the hunt once','finishes',1),Q('hunter5','🏹','Trouve les trois clés 5 fois','Find the three keys 5 times','finishes',5),Q('hunter20','🏆','Trouve les trois clés 20 fois','Find the three keys 20 times','finishes',20),Q('persist','🔁','Lance 10 parties','Start 10 games','starts',10),Q('speed3','⚡','Termine en moins de 3 minutes','Finish in under 3 minutes','best_ms',180000,1),Q('speed90','🚀','Termine en moins de 1 min 30','Finish in under 1 min 30','best_ms',90000,1),Q('nohint','🧠','Termine sans aucun indice','Finish without any hint','hintless',1),Q('xmas','🎄','Termine la chasse en décembre','Finish the hunt in December','xmas',1),Q('loft','🕯️','Trouve le grenier secret','Find the secret attic'),Q('workshop','💻','Trouve l’atelier secret','Find the secret workshop'),Q('game_memory','🃏','Gagne au Memory de Noël','Win the Christmas memory'),Q('game_flakes','❄️','Attrape 15 flocons','Catch 15 snowflakes'),Q('game_simon','🎵','Réussis le Simon du coffre','Beat the chest Simon'),Q('game_elves','🧝','Chasse 8 lutins','Hunt 8 elves'),Q('allgames','👑','Gagne aux 4 mini-jeux','Win all 4 mini-games'),Q('solved','🔓','Trouve le mot de passe secret','Find the secret password')];
+const QUESTS=[Q('first','🗝️','Termine la chasse une fois','Finish the hunt once','finishes',1),Q('hunter5','🏹','Trouve les trois clés 5 fois','Find the three keys 5 times','finishes',5),Q('hunter20','🏆','Trouve les trois clés 20 fois','Find the three keys 20 times','finishes',20),Q('persist','🔁','Lance 10 parties','Start 10 games','starts',10),Q('speed3','⚡','Termine en moins de 3 minutes','Finish in under 3 minutes','best_ms',180000,1),Q('speed90','🚀','Termine en moins de 1 min 30','Finish in under 1 min 30','best_ms',90000,1),Q('nohint','🧠','Termine sans aucun indice','Finish without any hint','hintless',1),Q('xmas','🎄','Termine la chasse en décembre','Finish the hunt in December','xmas',1),Q('loft','🕯️','Trouve le grenier secret','Find the secret attic'),Q('workshop','💻','Trouve l’atelier secret','Find the secret workshop'),Q('game_memory','🃏','Gagne au Memory de Noël','Win the Christmas memory'),Q('game_flakes','❄️','Attrape 15 flocons','Catch 15 snowflakes'),Q('game_simon','🎵','Réussis le Simon du coffre','Beat the chest Simon'),Q('game_elves','🧝','Chasse 8 lutins','Hunt 8 elves'),Q('allgames','👑','Gagne aux 4 mini-jeux','Win all 4 mini-games'),Q('solved','🔓','Trouve le mot de passe secret','Find the secret password'),Q('mustache_revealed','🥸','Moustache dévoilée !','Mustache revealed!')];
 async function openQuests(keep){const el=$('#questList');if(!keep){el.textContent='…';$('#redeemMsg').textContent=''}if(!$('#questsDlg').open)$('#questsDlg').showModal();
  try{const s=await rpc('my_stats'),have=new Set((s.badges||[]).map(b=>b.id));
   $('#myBadges').innerHTML=(s.badges||[]).map(badgeTag).join(' ')||'—';
@@ -397,13 +407,24 @@ const cache={};
 function draw(id){cur=id;const k=id+prefs.lang+prefs.weather;if(!cache[k])cache[k]=`<svg class="sc" viewBox="0 0 800 500">${defs()}<g>${S[id].s()}</g></svg>`;$('#stage').dataset.w=prefs.weather;
  $('#stage').innerHTML=cache[k];
  $('#stage').querySelectorAll('[data-key]').forEach(k=>run.keys.includes(+k.dataset.key)&&k.remove());
+ if(id==='tv'&&mustacheRevealed)showMustacheSurprise(false);
  $('#crumb').textContent=[...stack,id].map(i=>T(S[i].t)).join(' › ');$('#back').hidden=!stack.length}
+function showMustacheSurprise(reward=true){
+ const svg=$('#stage').querySelector('svg');if(!svg)return;
+ svg.querySelector('[data-drag="mustache"]')?.remove();
+ if(!svg.querySelector('[data-mustache-surprise]'))svg.insertAdjacentHTML('beforeend',`<g data-mustache-surprise aria-label="${esc(tx('Monsieur Moustache est surpris','Mr. Moustache is surprised'))}"><path d="M266 238q12-12 24 0M310 238q12-12 24 0" fill="none" stroke="#222" stroke-width="4"/><ellipse cx="300" cy="292" rx="9" ry="13" fill="#222"/><path d="M258 222l-12-12m96 12 12-12" fill="none" stroke="#222" stroke-width="4"/></g>`);
+ if(!reward)return;
+ mustacheRevealed=true;localStorage.setItem('ltk.mustache.'+me,'yes');tone('key');grant('mustache_revealed');
+ $('#gameTitle').textContent=tx('Moustache dévoilée !','Mustache revealed!');
+ $('#gameArea').innerHTML=`<p style="font:700 26px Caveat,cursive">${tx('Monsieur Moustache est surpris ! Jeu terminé.','Mr. Moustache is surprised! Game over.')}</p><p>${badgeTag('mustache_revealed')}</p>`;
+ $('#gameDlg').showModal();
+}
 const an=(el,a,d,e)=>el.animate(a,{duration:d,easing:e}).finished;
 async function nav(id,back){const st=$('#stage'),old=st.firstElementChild;
  await an(old,[{transform:'scale(1)',opacity:1},{transform:back?'scale(.94)':'scale(1.06)',opacity:0}],170,'ease-in');draw(id);if(ENTER[id])ENTER[id]();
  await an(st.firstElementChild,[{transform:back?'scale(1.04)':'scale(.96)',opacity:0},{transform:'scale(1)',opacity:1}],200,'ease-out')}
 $('#stage').onclick=async e=>{if(busy)return;const h=e.target.closest('.h');if(!h)return;busy=1;
- try{if(h.dataset.game)openGame(h.dataset.game);else if(h.dataset.copy)copy(h.dataset.copy);else if(h.dataset.link)window.open(h.dataset.link,'_blank','noopener');else if(h.dataset.key){tone('key');const j=await api('key',{n:+h.dataset.key});h.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(2)'}],{duration:400});setRun(j.run);tick();toast('🗝 '+tx('Clé trouvée ! ','Key found! ')+run.keys.length+'/3');if(run.done)setTimeout(finish,900)}
+ try{if(h.dataset.game)openGame(h.dataset.game);else if(h.dataset.copy)copy(h.dataset.copy);else if(h.dataset.link)window.open(h.dataset.link,'_blank','noopener');else if(h.dataset.key){tone('key');const j=await api('key',{n:+h.dataset.key});setRun(j.run);await h.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(2)'}],{duration:400,fill:'forwards'}).finished;h.remove();tick();toast('🗝 '+tx('Clé trouvée ! ','Key found! ')+run.keys.length+'/3');if(run.done)setTimeout(finish,900)}
  else{tone('tap');const t=h.dataset.go,i=stack.indexOf(t);if(i>=0)stack.length=i;else stack.push(cur);await nav(t,i>=0)}}catch{}busy=0};
 $('#back').onclick=async()=>{if(busy||!stack.length)return;busy=1;await nav(stack.pop(),true);busy=0};
 onkeydown=e=>{if(e.key==='Escape'&&!$('#game').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();$('#back').click()}};
@@ -412,7 +433,7 @@ $('#stage').ondblclick=()=>{const s=$('#stage svg');if(s)s.setAttribute('viewBox
 const I18N={'#questsHome':['🏅 Quêtes & badges','🏅 Quests & badges'],'#questsTitle':['Quêtes & badges','Quests & badges'],'#redeemLabel':['Code à utiliser','Redeem a code'],'#redeemBtn':['Valider','Redeem'],'#questsClose':['Fermer','Close'],'#gameClose':['Fermer','Close'],'#weatherLabel':['Ambiance','Ambience'],'#settingsTitle':['Paramètres','Settings'],'#pseudoEditLabel':['Changer de pseudo','Change username'],'#pseudoSave':['Enregistrer','Save'],'#languageLabel':['Langue','Language'],'#soundLabel':['Sons satisfaisants','Satisfying sounds'],'#soundHelp':['Petits sons discrets lors des actions.','Soft little sounds for interactions.'],'#cursorLabel':['Curseur personnalisé','Custom cursor'],'#cursorHelp':['Un curseur en forme de petite clé.','A tiny key-shaped cursor.'],'#calmLabel':['Désactiver le speedrun','Disable speedrun'],'#calmHelp':['Mode exploration : masque le chrono. Le classement garde quand même ton temps.','Explore mode hides the timer. The leaderboard still stores your time.'],'#settingsClose':['Terminé','Done'],
 '#settingsOpen':['⚙ Paramètres','⚙ Settings'],'#settingsHome':['⚙ Paramètres','⚙ Settings'],'#announcementTitle':['Annonce','Announcement'],
 '#languageWelcomeTitle':['Choisis une langue','Choose a language'],'#languageWelcomeText':['Choisis ta langue avant ta première aventure. Tu pourras la modifier dans les paramètres.','Choose your language before your first adventure. You can change it later in Settings.'],'#confirmFirstLanguage':['Continuer','Continue'],
-'#homeBtn':['Accueil','Home'],'#back':['Dézoomer','Back'],'#startHome':['Entrer dans l’aventure','Enter the adventure'],'#homeDesc':['Un monde illustré à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.','An illustrated world to explore, objects to move, and three mysterious keys to find.'],'#homeTip':['Astuce : maintiens le clic pour déplacer la caméra, molette pour zoomer, double-clic pour recentrer.','Tip: hold and drag to move the camera, wheel to zoom, double-click to reset.'],'#homeBoardTitle':['Classement','Leaderboard'],'#b0t':['Classement','Leaderboard'],'.bt':['Classement','Leaderboard'],'#homeTitle':['Bienvenue dans Les Trois Clés','Welcome to The Three Keys'],'#homeHi':['Prêt·e pour une petite exploration ?','Ready for a little exploration?'],'#tl':['Connexion','Log in'],'#tr':['Créer un compte','Create account'],'#email':['Email','Email'],'#pseudo':['Pseudo','Username'],'#pw':['Mot de passe','Password'],'#pseudoEdit':['Nouveau pseudo','New username'],'#out':['Quitter','Log out'],'#mTitle':['Les trois clés sont à toi !','All three keys are yours!'],'#again':['Rejouer','Play again'],
+'#homeBtn':['Accueil','Home'],'#back':['Dézoomer','Back'],'#startHome':['Entrer dans l’aventure','Enter the adventure'],'#leaderboardHome':['🏆 Classement','🏆 Leaderboard'],'#leaderboardTitle':['Classement','Leaderboard'],'#leaderboardBack':['Retour à l’accueil','Back to home'],'#allTimeBestTitle':['Meilleur joueur de tous les temps','All-time best player'],'#homeDesc':['Un monde illustré à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.','An illustrated world to explore, objects to move, and three mysterious keys to find.'],'#homeTip':['Astuce : maintiens le clic pour déplacer la caméra, molette pour zoomer, double-clic pour recentrer.','Tip: hold and drag to move the camera, wheel to zoom, double-click to reset.'],'#homeBoardTitle':['Classement','Leaderboard'],'#b0t':['Classement','Leaderboard'],'.bt':['Classement','Leaderboard'],'#homeTitle':['Bienvenue dans Les Trois Clés','Welcome to The Three Keys'],'#homeHi':['Prêt·e pour une petite exploration ?','Ready for a little exploration?'],'#tl':['Connexion','Log in'],'#tr':['Créer un compte','Create account'],'#email':['Email','Email'],'#pseudo':['Pseudo','Username'],'#pw':['Mot de passe','Password'],'#pseudoEdit':['Nouveau pseudo','New username'],'#out':['Quitter','Log out'],'#mTitle':['Les trois clés sont à toi !','All three keys are yours!'],'#again':['Rejouer','Play again'],
 '#introText':['Explore la maison : clique sur la porte pour entrer, sur le portail pour sortir et sur la trappe pour descendre.','Explore the house: click the door to go in, the gate to go out and the hatch to go down.']};
 function applyPrefs(){
  document.documentElement.lang=prefs.lang;document.body.classList.toggle('custom-cursor',prefs.cursor);
@@ -423,7 +444,7 @@ function applyPrefs(){
  $('#st').textContent=run&&!run.done?tx('Reprendre la chasse','Resume hunt'):tx('Commencer la chasse','Start the hunt');
  $('#soundToggle').checked=prefs.sound;$('#cursorToggle').checked=prefs.cursor;$('#calmToggle').checked=prefs.calm;$('#language').value=prefs.lang;$('#firstLanguage').value=prefs.lang;
  $('#weather').value=prefs.weather;[...$('#weather').options].forEach(o=>o.textContent=T(WL[o.value]));document.body.classList.toggle('xmas',prefs.weather=='christmas');fx();tabs();
- renderCreator();if(run&&!$('#game').hidden){tick();draw(cur)}}
+ renderCreator();if(me){loadAllTimeBest();if(!$('#leaderboardPage').hidden)homeBoard()}if(run&&!$('#game').hidden){tick();draw(cur)}}
 function savePref(k,v){prefs[k]=v;localStorage.setItem(KEY[k],k=='lang'||k=='weather'?v:v?'on':'off');applyPrefs()}
 $('#language').onchange=e=>savePref('lang',e.target.value);$('#soundToggle').onchange=e=>savePref('sound',e.target.checked);$('#cursorToggle').onchange=e=>savePref('cursor',e.target.checked);$('#calmToggle').onchange=e=>savePref('calm',e.target.checked);
 let audioCtx;
@@ -432,17 +453,28 @@ function tone(kind='tap'){if(!prefs.sound)return;try{audioCtx=audioCtx||new(wind
 
 const toSvg=(svg,e)=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
 const stage=$('#stage');
+function dropWithGravity(item,dx,dy,base){
+ const box=item.getBBox(),match=base.match(/translate\(\s*(-?[\d.]+)[,\s]+(-?[\d.]+)/),baseY=match?Number(match[2]):0;
+ const floorOffset=Math.max(0,480-baseY-box.y-box.height);
+ let y=dy,velocity=0,last=performance.now(),bounces=0;
+ const place=()=>{if(!item.isConnected)return;item.dataset.offsetX=String(dx);item.dataset.offsetY=String(y);item.setAttribute('transform',`translate(${dx} ${y}) ${base}`)};
+ if(y>=floorOffset){y=floorOffset;place();return}
+ const fall=now=>{if(!item.isConnected)return;const dt=Math.min((now-last)/1000,.04);last=now;velocity+=1700*dt;y+=velocity*dt;
+  if(y>=floorOffset){y=floorOffset;velocity*=-.28;if(Math.abs(velocity)<65||++bounces>4){velocity=0;place();return}}
+  place();requestAnimationFrame(fall)};
+ requestAnimationFrame(fall)
+}
 stage.addEventListener('pointerdown',e=>{
  const item=e.target.closest('[data-drag]');
- if(item&&!busy){const svg=item.ownerSVGElement,p=toSvg(svg,e);e.preventDefault();dragState={item,svg,x:p.x,y:p.y,base:item.getAttribute('transform')||'',moved:false};item.setPointerCapture?.(e.pointerId);return}
+ if(item&&!busy){const svg=item.ownerSVGElement,p=toSvg(svg,e);e.preventDefault();dragState={item,svg,x:p.x,y:p.y,base:item.dataset.baseTransform||item.getAttribute('transform')||'',ox:Number(item.dataset.offsetX)||0,oy:Number(item.dataset.offsetY)||0,dx:0,dy:0,moved:false};item.setPointerCapture?.(e.pointerId);return}
  if(e.button!==0||e.target.closest('.h'))return;const svg=stage.querySelector('svg');if(!svg)return;
  cameraPan={svg,x:e.clientX,y:e.clientY,vx:svg.viewBox.baseVal.x,vy:svg.viewBox.baseVal.y};stage.classList.add('panning');stage.setPointerCapture?.(e.pointerId)});
 stage.addEventListener('pointermove',e=>{
- if(dragState){const p=toSvg(dragState.svg,e),dx=p.x-dragState.x,dy=p.y-dragState.y;if(Math.abs(dx)+Math.abs(dy)>2)dragState.moved=true;dragState.item.setAttribute('transform',`translate(${dx} ${dy}) ${dragState.base}`);return}
+ if(dragState){const p=toSvg(dragState.svg,e);dragState.dx=p.x-dragState.x;dragState.dy=p.y-dragState.y;if(Math.abs(dragState.dx)+Math.abs(dragState.dy)>2)dragState.moved=true;dragState.item.setAttribute('transform',`translate(${dragState.ox+dragState.dx} ${dragState.oy+dragState.dy}) ${dragState.base}`);return}
  if(cameraPan){const v=cameraPan.svg.viewBox.baseVal,r=stage.getBoundingClientRect();
   v.x=Math.min(800-v.width,Math.max(0,cameraPan.vx-(e.clientX-cameraPan.x)*v.width/r.width));v.y=Math.min(500-v.height,Math.max(0,cameraPan.vy-(e.clientY-cameraPan.y)*v.height/r.height))}});
-const endPtr=()=>{if(dragState?.moved)tone('drag');dragState=null;cameraPan=null;stage.classList.remove('panning')};
-stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
+const endPtr=cancelled=>{const drag=dragState;if(drag?.moved&&!cancelled){tone('drag');if(drag.item.dataset.drag==='mustache')showMustacheSurprise();else dropWithGravity(drag.item,drag.ox+drag.dx,drag.oy+drag.dy,drag.base)}dragState=null;cameraPan=null;stage.classList.remove('panning')};
+stage.addEventListener('pointerup',()=>endPtr(false));stage.addEventListener('pointercancel',()=>endPtr(true));
 stage.addEventListener('wheel',e=>{const s=stage.querySelector('svg');if(!s)return;e.preventDefault();const v=s.viewBox.baseVal,w=Math.min(800,Math.max(160,v.width*(e.deltaY<0?.88:1.14))),h=w*.625,r=s.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
  v.x=Math.min(800-w,Math.max(0,v.x+v.width*px-w*px));v.y=Math.min(500-h,Math.max(0,v.y+v.height*py-h*py));v.width=w;v.height=h},{passive:false});
 
