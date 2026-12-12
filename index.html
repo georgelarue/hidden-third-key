@@ -6,7 +6,7 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 header{display:flex;align-items:center;gap:12px;padding:14px 20px;max-width:900px;margin:0 auto}
-.stamp{width:46px;height:46px;border-radius:50%;background:#fff;border:2px dashed var(--ink);display:grid;place-items:center;flex:none}
+.stamp{width:48px;height:48px;flex:none}
 h1{font:600 32px Caveat,cursive;margin:0}header a{margin-left:auto;font-size:14px;cursor:pointer;text-decoration:underline}
 main{max-width:900px;margin:0 auto;padding:0 16px 40px}
 .card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:22px;max-width:440px;margin:20px auto}
@@ -27,9 +27,10 @@ svg.sc{width:100%;height:100%;display:block;stroke:var(--ink);stroke-width:3;str
 svg.sc text{stroke:none;fill:var(--ink);font-family:Caveat,cursive}
 .h{cursor:pointer}.h:hover{filter:brightness(1.1)}
 dialog{border:2px solid var(--ink);border-radius:16px;max-width:400px;width:90%;padding:22px}dialog::backdrop{background:#0006}
+.dev{display:inline-block;background:#6fd36f;color:#222;border:2.5px solid #222;border-radius:10px;padding:0 9px;font:600 15px/1.35 Caveat,cursive;letter-spacing:.5px;box-shadow:2px 2px 0 #222;transform:rotate(-4deg);margin-left:4px;vertical-align:middle}
 .big{font:600 44px Caveat,cursive}
 </style></head><body>
-<header><div class="stamp"><svg width="28" height="28" viewBox="-4 -14 64 28" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"><circle r="9" fill="#e8b923"/><path d="M9 0H52M40 0V10M48 0V8"/></svg></div><h1>Les Trois Clés</h1><a id="out" hidden>Quitter</a></header>
+<header><div class="stamp"><svg width="48" height="48" viewBox="0 0 44 44" stroke="#222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="#222" stroke="none"/><circle cx="42.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="2.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="22" cy="22" r="17" fill="#fff" stroke="none"/><g transform="rotate(-40 22 22)" fill="none"><circle cx="13.5" cy="22" r="5" fill="#e8b923"/><circle cx="13.5" cy="22" r="1.7" fill="#fff"/><path d="M18.5 22H31.5M31.5 22v4.5M27 22v3.5"/></g></svg></div><h1>Les Trois Clés</h1><a id="out" hidden>Quitter</a></header>
 <main>
 <section id="auth" class="card"><div class="tabs"><button id="tl" class="on">Connexion</button><button id="tr" class="ghost">Créer un compte</button></div>
 <input id="email" type="email" placeholder="Email" autocomplete="email">
@@ -53,17 +54,17 @@ const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw new Er
 const api=async(p,b)=>{
 if(p=='register'){const{data,error}=await sb.auth.signUp({email:b.email,password:b.password,options:{data:{pseudo:b.pseudo}}});if(error)throw new Error(/Database/.test(error.message)?'Pseudo déjà pris ou invalide':error.message);if(!data.session)throw new Error('Compte créé : confirme ton email, puis connecte-toi');return{pseudo:b.pseudo,run:null,token:1}}
 if(p=='login'){const{error}=await sb.auth.signInWithPassword({email:b.id,password:b.password});if(error)throw new Error(/Invalid/.test(error.message)?'Email ou mot de passe incorrect':error.message);const m=await api('me');m.token=1;return m}
-if(p=='me'){const{data:{user}}=await sb.auth.getUser();const{data:pr}=await sb.from('profiles').select('pseudo').eq('id',user.id).single();return{pseudo:pr.pseudo,run:await rpc('my_run')}}
+if(p=='me'){const{data:{user}}=await sb.auth.getUser();const{data:pr}=await sb.from('profiles').select('pseudo,dev').eq('id',user.id).single();return{pseudo:pr.pseudo,dev:pr.dev,run:await rpc('my_run')}}
 if(p=='start')return{run:await rpc('start_run')};
 if(p=='key')return{run:await rpc('collect_key',{n:b.n})};
 if(p=='board')return await rpc('board')}
 const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const esc=t=>{const d=document.createElement('div');d.textContent=t;return d.innerHTML};
 const show=v=>{['auth','intro','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth'};
-async function board(el){try{const b=await api('board');el.innerHTML=b.length?b.map(x=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)} : ${fmt(x.ms)}</li>`).join(''):'<li>Personne n’a encore trouvé les trois clés.</li>'}catch{}}
+async function board(el){try{const b=await api('board');el.innerHTML=b.length?b.map(x=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${x.dev?' <b class="dev">DEV</b>':''} : ${fmt(x.ms)}</li>`).join(''):'<li>Personne n’a encore trouvé les trois clés.</li>'}catch{}}
 function setRun(r){run=r;off=r.now-Date.now();[1,2,3].forEach(n=>$('#s'+n).classList.toggle('on',r.keys.includes(n)))}
 function tick(){clearInterval(iv);const f=()=>{$('#timer').textContent=fmt(run.done?run.ms:Date.now()+off-run.started)};f();if(!run.done)iv=setInterval(f,100)}
-function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);$('#hi').textContent='Salut '+me+' !';$('#st').textContent=run&&!run.done?'Reprendre la chasse':'Commencer la chasse';show('intro');board($('#b1'))}
+function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);$('#hi').innerHTML='Salut '+esc(me)+' !'+(j.dev?' <b class="dev">DEV</b>':'');$('#st').textContent=run&&!run.done?'Reprendre la chasse':'Commencer la chasse';show('intro');board($('#b1'))}
 function mk(t){const m={login:1,register:0};mode=t;$('#email').hidden=false;$('#pseudo').hidden=t=='login';$('#pw').autocomplete=t=='login'?'current-password':'new-password';$('#go').textContent=t=='login'?'Se connecter':'Créer mon compte';$('#tl').className=t=='login'?'on':'ghost';$('#tr').className=t=='login'?'ghost':'on';$('#err').textContent=''}
 $('#tl').onclick=()=>mk('login');$('#tr').onclick=()=>mk('register');
 $('#go').onclick=async()=>{try{const j=await api(mode,mode=='login'?{id:$('#email').value,password:$('#pw').value}:{email:$('#email').value,pseudo:$('#pseudo').value,password:$('#pw').value});tok=localStorage.tok=j.token;enter(j)}catch(e){$('#err').textContent=e.message}};
