@@ -23,7 +23,7 @@ ol{padding-left:24px;margin:8px 0}
 #crumb{font:600 20px Caveat,cursive;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #back{width:auto;margin:0;padding:6px 14px}
 #stage{aspect-ratio:8/5;overflow:hidden;border:3px solid var(--ink);border-radius:18px;background:#fff}
-svg.sc{width:100%;height:100%;display:block;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+svg.sc{width:100%;height:100%;display:block;stroke:#171717;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none} .sc rect,.sc circle,.sc ellipse,.sc polygon,.sc path{vector-effect:non-scaling-stroke} .sc text{paint-order:stroke;stroke:none}
 svg.sc text{stroke:none;fill:var(--ink);font-family:Caveat,cursive}
 .h{cursor:pointer}.h:hover{filter:brightness(1.1)}
 dialog{border:2px solid var(--ink);border-radius:16px;max-width:400px;width:90%;padding:22px}dialog::backdrop{background:#0006}
@@ -46,9 +46,9 @@ header #out{margin-left:8px;white-space:nowrap}
 .setting-row input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#b88a10}
 .setting-help{font-size:12px;opacity:.68;margin:3px 0 0}
 #stage{touch-action:none;cursor:grab;user-select:none}#stage.panning{cursor:grabbing}#stage svg{user-select:none}#stage .h{cursor:pointer}
-.drag-item{cursor:grab;touch-action:none;filter:drop-shadow(2px 3px 1px #0002)}
+.drag-item{cursor:grab;touch-action:none}
 .drag-item:active{cursor:grabbing}
-.key-glow{filter:drop-shadow(0 0 7px #ffd65a);animation:keyFloat 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.key-glow{animation:keyFloat 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes keyFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .card{animation:cardIn .35s ease both}
@@ -75,7 +75,7 @@ body.custom-cursor,body.custom-cursor button,body.custom-cursor a,body.custom-cu
   <div id="announcementBox" class="setting-row" style="display:none;text-align:left;margin-top:16px"><div><b id="announcementTitle">Announcement</b><p id="announcementText" style="margin:4px 0"></p><small id="announcementDate"></small></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button id="adminOpen" type="button" class="ghost" hidden>⚙ Admin panel</button></div><h2 id="homeBoardTitle" style="margin-top:22px">Leaderboard</h2><ol id="bHome"></ol>
 </section>
 <section id="intro" class="card" hidden><h2 id="hi"></h2>
-<p>A hand-drawn house, a quiet garden, and three hidden keys. Explore the rooms, open the floor hatch, and check the doghouse. Hold and drag to move the camera; use the mouse wheel to zoom.</p>
+<p>Explore la maison : clique sur la porte pour entrer, sur le jardin pour sortir et sur la trappe pour descendre. Clique sur les objets pour fouiller. Maintiens le clic pour déplacer la vue et utilise la molette pour zoomer.</p>
 <button id="st">Commencer la chasse</button><h2 style="margin-top:18px">Leaderboard</h2><ol id="b1"></ol></section>
 <section id="game" hidden><div id="hud"><button id="homeBtn" class="ghost" type="button">Home</button><button id="back" class="ghost">Zoom out</button><div id="crumb"></div><div class="slot" id="s1">🗝</div><div class="slot" id="s2">🗝</div><div class="slot" id="s3">🗝</div><div id="timer">0:00.0</div></div>
 <div id="stage"></div></section>
@@ -117,7 +117,7 @@ const esc=t=>{const d=document.createElement('div');d.textContent=t;return d.inn
 const show=v=>{['auth','intro','home','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false;};
 async function board(el){try{const b=await api('board');let tags=[];try{tags=await api('tags')}catch{}const byName=new Map(tags.map(x=>[x.pseudo,x]));const rows=b.map(x=>({...x,...(byName.get(x.pseudo)||{})}));const valid=rows.filter(x=>Number.isFinite(Number(x.ms)));const best=valid.length?Math.min(...valid.map(x=>Number(x.ms))):null;el.innerHTML=rows.length?rows.map(x=>{const isBest=best!==null&&Number(x.ms)===best;return `<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${x.dev?' <b class="tag dev" data-tooltip="Developer" title="Developer" tabindex="0">DEV</b>':''}${x.friend?' <b class="tag friend-tag" data-tooltip="Friend" title="Friend" tabindex="0">FRIENDS</b>':''}${isBest?' <b class="tag best-tag" data-tooltip="Best Player" title="Best Player" tabindex="0">BEST PLAYER</b>':''} : ${fmt(Number(x.ms))}</li>`}).join(''):(prefs.lang==='en'?'<li>No one has found all three keys yet.</li>':'<li>Personne n’a encore trouvé les trois clés.</li>')}catch{}}
 function setRun(r){run=r;off=r.now-Date.now();[1,2,3].forEach(n=>$('#s'+n).classList.toggle('on',r.keys.includes(n)))}
-function tick(){clearInterval(iv);$('#timer').hidden=prefs.calm;const f=()=>{if(!prefs.calm)$('#timer').textContent=fmt(run.done?run.ms:Date.now()+off-run.started)};f();if(!run.done&&!prefs.calm)iv=setInterval(f,100)}
+function tick(){clearInterval(iv);$('#timer').hidden=prefs.calm;const f=()=>{if(!prefs.calm)$('#timer').textContent=fmt(run.done?run.ms:Date.now()+off-run.started)};f();if(!run.done&&!prefs.calm)iv=setInterval(f,300)}
 function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);window.isDev=!!j.dev;$('#hi').innerHTML=(prefs.lang==='en'?'Hello ':'Salut ')+esc(me)+' !'+(j.dev?' <b class="dev">DEV</b>':'');$('#st').textContent=run&&!run.done?(prefs.lang==='en'?'Resume hunt':'Reprendre la chasse'):(prefs.lang==='en'?'Start the hunt':'Commencer la chasse');$('#homeHi').textContent=(prefs.lang==='en'?'Hello, ':'Salut, ')+me+' !';$('#adminOpen').hidden=!window.isDev;show('home');board($('#bHome'));loadAnnouncement();if(!localStorage.getItem('ltk.languageChosen'))$('#languageWelcome').showModal()}
 
 async function loadAnnouncement(){try{const rows=await api('announcement');const a=Array.isArray(rows)?rows[0]:rows;if(a&&a.message){$('#announcementBox').style.display='block';$('#announcementText').textContent=a.message;$('#announcementDate').textContent=a.created_at?new Date(a.created_at).toLocaleString(prefs.lang==='en'?'en':'fr'):''}else $('#announcementBox').style.display='none'}catch{$('#announcementBox').style.display='none'}}
@@ -200,14 +200,26 @@ nest:{t:'Le nid',s:()=>R(0,0,800,500,'#dff0f5')+E(400,380,230,80,'#c9a36b')+E(33
 +L(170,100,'Pas de clé ici. Mais un indice :',32)+L(170,145,'les clés se cachent sous ce qui dort,',30)+L(170,185,'dans ce qui se regarde (même deux fois),',30)+L(170,225,'et chez ceux qui aiment les poissons.',30)},
 book:{t:'Le livre',s:()=>R(0,0,800,500,'#f6e7c8')+R(70,60,320,380,'#fff')+R(410,60,320,380,'#fff')+R(390,60,20,380,'#d96c6c')
 +L(100,120,'Trois clés dorment ici.',32)+L(100,170,'Une sous le lit, au fond.',28)+L(100,210,'Une dans un écran, dans un écran,',28)+L(100,250,'au cœur d’une spirale.',28)+L(440,120,'La dernière nage chez Paulo.',30)+L(440,170,'Regarde où les châteaux',28)+L(440,210,'cachent leurs secrets…',28)},
-inside:{t:'La maison',s:()=>R(0,0,800,500,'#d9c8ae')+R(0,0,800,355,'#f0e5d2')+R(0,355,800,145,'#9b795c')+P('M0 355H800')
-+R(70,55,180,145,'#a8cbd8')+P('M160 55V200M70 128H250')+C(210,85,18,'#ffe29a')
-+R(315,180,175,175,'#c28d61')+R(330,195,145,145,'#e8c99e')+R(355,225,95,115,'#a8764a')+C(430,285,5,'#f4d36b')
-+R(545,95,155,260,'#8a5a3b')+R(558,110,130,230,'#b98a5c')+P('M620 110V340M558 220H688')+C(660,235,5,'#f4d36b')
-+E(390,410,180,55,'#c66f72')+R(310,385,160,50,'#b45f63')+R(370,398,80,20,'#e8cfa0')
-+G('hatch',R(95,390,125,62,'#72533c')+R(108,399,99,44,'#4c392e')+P('M108 420H207M194 416v10'),'Ouvrir la trappe')
-+G('garden',R(545,170,155,185,'#8ac59b')+R(565,190,115,165,'#d5e7c9')+C(655,280,5,'#8a5a3b'),'Sortir dans le jardin')
-+L(35,38,'La maison est calme. La porte mène au jardin.',25)},
+inside:{t:'La maison',s:()=>R(0,0,800,500,'#bfe4f4')+C(700,65,34,'#ffd56b')
++P('M0 365Q170 330 330 365T800 355V500H0Z','#82bd78')
++R(82,205,635,245,'#f1d7b4')+R(82,205,635,42,'#d4b895')
++P('M45 215L145 65H650L755 215Z','#fa6b5e')
++P('M45 215L145 65H650L755 215','none')
++P('M92 180L160 82H636L706 180M112 145H686M130 112H668','none')
++R(260,34,45,38,'#9b5738')+R(248,20,70,20,'#c87543')
++P('M475 65L548 0L620 65V168H475Z','#f4dfbd')+P('M462 72L548 -12L636 72','none')
++R(510,76,76,80,'#8bd7ee')+P('M548 76V156M510 116H586','none')
++R(105,245,82,92,'#8bd7ee')+P('M146 245V337M105 291H187','none')
++R(205,240,92,210,'#176b91')+R(221,256,60,62,'#8bd7ee')+P('M251 256V318M221 287H281','none')+C(281,355,5,'#f6d46b')
++R(335,245,76,92,'#8bd7ee')+P('M373 245V337M335 291H411','none')
++R(465,270,205,180,'#68a9cf')+R(478,282,179,52,'#8bd7ee')+P('M538 282V334M598 282V334M478 354H657M478 382H657M478 410H657','none')
++R(80,445,220,16,'#d0b18c')+R(192,445,14,55,'#8b654b')+R(280,445,14,55,'#8b654b')
++R(330,445,170,16,'#d0b18c')+R(350,445,14,55,'#8b654b')+R(465,445,14,55,'#8b654b')
++P('M360 500L330 450H470L440 500Z','#c6a27e')+R(520,455,82,28,'#9b795c')+P('M528 462H594M528 476H594','none')
++G('room',R(205,240,92,210,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity="0" stroke="none"'),'La porte d’entrée')
++G('garden',R(5,370,75,120,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity="0" stroke="none"'),'Sortir dans le jardin')
++G('hatch',R(500,450,120,45,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity="0" stroke="none"'),'Ouvrir la trappe')
++L(28,38,'La maison. Clique sur la porte pour entrer.',26)},
 garden:{t:'Le jardin',s:()=>R(0,0,800,500,'#a8d69c')+R(0,0,800,230,'#cce8f1')+C(690,75,35,'#ffe18a')+P('M0 320q180-70 360 0t440 0V500H0Z','#79bd78')+R(0,380,800,120,'#8b684b')
 +R(30,180,18,240,'#8b684b')+R(180,180,18,240,'#8b684b')+R(330,180,18,240,'#8b684b')+R(480,180,18,240,'#8b684b')+R(630,180,18,240,'#8b684b')+P('M30 205H648M30 255H648')
 +R(80,90,90,210,'#8b684b')+C(125,75,75,'#70a96c')+C(80,110,42,'#83bd79')+C(175,115,45,'#83bd79')
@@ -221,13 +233,13 @@ hatch:{t:'Sous la trappe',s:()=>R(0,0,800,500,'#171923')+P('M0 0H800V500H0Z','#1
 +R(140,310,520,18,'#72533c')+R(175,328,18,100,'#72533c')+R(610,328,18,100,'#72533c')+R(220,245,360,65,'#51483e')+R(240,260,320,45,'#72614d')+C(400,190,38,'#d6b66c')+P('M400 152v75M365 190h70','#f0d17a')
 +G('inside',R(25,25,145,70,'#504b4b')+L(40,70,'Back upstairs',23),'Retour dans la maison')+L(240,80,'A faint light reveals a narrow space below the floor.',24)}
 };
-function draw(id){cur=id;const st=$('#stage');st.innerHTML=`<svg class="sc" viewBox="0 0 800 500"><defs><filter id="w"><feTurbulence baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter></defs><g filter="url(#w)">${S[id].s()}</g></svg>`;
+function draw(id){cur=id;const st=$('#stage');st.innerHTML=`<svg class="sc" viewBox="0 0 800 500"><g>${S[id].s()}</g></svg>`;
 st.querySelectorAll('[data-key]').forEach(k=>run.keys.includes(+k.dataset.key)&&k.remove());
 const names={inside:'The house',garden:'The garden',doghouse:'The doghouse',hatch:'Beneath the hatch',town:'The house',room:'The bedroom',dust:'Under the bed',tv:'TV: Detective Moustache',tv2:'TV inside the TV',neighbor:'The neighbours',aqua:'The aquarium',nest:'The nest',book:'The book'};$('#crumb').textContent=[...stack,id].map(i=>prefs.lang==='en'?(names[i]||S[i].t):S[i].t).join(' › ');$('#back').hidden=!stack.length}
 const an=(el,a,d,e)=>el.animate(a,{duration:d,easing:e}).finished;
 async function nav(id,el,back){const old=$('#stage').firstElementChild;
-if(back){await an(old,[{transform:'scale(1)',opacity:1},{transform:'scale(.1)',opacity:0}],420,'ease-in');draw(id);await an($('#stage').firstElementChild,[{transform:'scale(7)',opacity:0},{transform:'scale(1)',opacity:1}],420,'ease-out')}
-else{const b=el.getBBox();old.style.transformOrigin=`${(b.x+b.width/2)/8}% ${(b.y+b.height/2)/5}%`;await an(old,[{transform:'scale(1)',opacity:1},{transform:'scale(12)',opacity:0}],520,'ease-in');draw(id);await an($('#stage').firstElementChild,[{transform:'scale(.08)',opacity:0},{transform:'scale(1)',opacity:1}],520,'ease-out')}}
+if(back){await an(old,[{transform:'scale(1)',opacity:1},{transform:'scale(.92)',opacity:0}],180,'ease-in');draw(id);await an($('#stage').firstElementChild,[{transform:'scale(1.04)',opacity:0},{transform:'scale(1)',opacity:1}],180,'ease-out')}
+else{const b=el.getBBox();old.style.transformOrigin=`${(b.x+b.width/2)/8}% ${(b.y+b.height/2)/5}%`;await an(old,[{transform:'scale(1)',opacity:1},{transform:'scale(1.06)',opacity:0}],220,'ease-in');draw(id);await an($('#stage').firstElementChild,[{transform:'scale(.96)',opacity:0},{transform:'scale(1)',opacity:1}],220,'ease-out')}}
 $('#stage').onclick=async e=>{if(busy)return;const h=e.target.closest('.h');if(!h)return;busy=1;
 try{if(h.dataset.key){tone('key');const j=await api('key',{n:+h.dataset.key});h.animate([{opacity:1},{opacity:0}],{duration:400});setRun(j.run);tick();if(run.done)setTimeout(finish,600)}
 else{tone('tap');stack.push(cur);await nav(h.dataset.go,h)}}catch(x){}busy=0};
