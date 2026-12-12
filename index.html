@@ -151,8 +151,27 @@ const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).pad
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const show=v=>{['auth','intro','home','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false};
 
-const bdg=(x,best)=>(x.vip?'<b class="tag vip-tag" data-tooltip="VIP" tabindex="0">VIP</b>':'')+(x.dev?'<b class="tag dev" data-tooltip="Developer" tabindex="0">DEV</b>':'')+(x.friend?'<b class="tag friend-tag" data-tooltip="Friend" tabindex="0">FRIENDS</b>':'')+(best?'<b class="tag best-tag" data-tooltip="Best Player" tabindex="0">BEST PLAYER</b>':'');
-const badgeTag=b=>{if(b==null)return '';const label=typeof b==='string'||typeof b==='number'?String(b):tx(b.name_fr||b.name||b.id||'',b.name_en||b.name||b.id||'');const emoji=typeof b==='object'?b.emoji||'🏅':'';return `<b class="tag" title="${esc(label)}" data-tooltip="${esc(label)}" tabindex="0">${esc(emoji||label)}</b>`};
+const bdg=(x,best)=>(x.vip?`<b class="tag vip-tag" title="${tx('Joueur VIP','VIP player')}" data-tooltip="${tx('Joueur VIP','VIP player')}" tabindex="0">VIP</b>`:'')+(x.dev?`<b class="tag dev" title="${tx('A développé le site','Developed the site')}" data-tooltip="${tx('A développé le site','Developed the site')}" tabindex="0">DEV</b>`:'')+(x.friend?`<b class="tag friend-tag" title="${tx('Ami avec le développeur','Friend of the developer')}" data-tooltip="${tx('Ami avec le développeur','Friend of the developer')}" tabindex="0">FRIENDS</b>`:'')+(best?`<b class="tag best-tag" title="${tx('Meilleur joueur','Best player')}" data-tooltip="${tx('Meilleur joueur','Best player')}" tabindex="0">BEST PLAYER</b>`:'');
+const BADGE_INFO={
+ first:{tag:['PREMIÈRE CHASSE','FIRST HUNT'],tip:['A terminé la chasse une fois','Completed the hunt once'],color:'best-tag'},
+ hunter5:{tag:['CHASSEUR','KEY HUNTER'],tip:['A terminé la chasse 5 fois','Completed the hunt 5 times'],color:'friend-tag'},
+ hunter20:{tag:['LÉGENDE','LEGEND'],tip:['A terminé la chasse 20 fois','Completed the hunt 20 times'],color:'vip-tag'},
+ persist:{tag:['PERSISTANT','PERSISTENT'],tip:['A lancé 10 parties','Started 10 games'],color:'dev'},
+ speed3:{tag:['ÉCLAIR','LIGHTNING'],tip:['A terminé la chasse en moins de 3 minutes','Finished the hunt in under 3 minutes'],color:'best-tag'},
+ speed90:{tag:['FULGURANT','BLAZING'],tip:['A terminé la chasse en moins de 1 min 30','Finished the hunt in under 1 minute 30'],color:'vip-tag'},
+ nohint:{tag:['SANS INDICE','NO HINTS'],tip:['A terminé la chasse sans indice','Finished the hunt without hints'],color:'friend-tag'},
+ xmas:{tag:['NOËL','CHRISTMAS'],tip:['A terminé la chasse en décembre','Finished the hunt in December'],color:'dev'},
+ loft:{tag:['GRENIER','ATTIC'],tip:['A découvert le grenier secret','Discovered the secret attic'],color:'best-tag'},
+ workshop:{tag:['ATELIER','WORKSHOP'],tip:['A découvert l’atelier secret','Discovered the secret workshop'],color:'friend-tag'},
+ game_memory:{tag:['MEMORY','MEMORY'],tip:['A gagné le Memory de Noël','Won the Christmas memory game'],color:'vip-tag'},
+ game_flakes:{tag:['FLOCONS','SNOWFLAKES'],tip:['A attrapé 15 flocons','Caught 15 snowflakes'],color:'friend-tag'},
+ game_simon:{tag:['SIMON','SIMON'],tip:['A réussi le Simon du coffre','Won the chest Simon game'],color:'dev'},
+ game_elves:{tag:['ELFES','ELVES'],tip:['A gagné le jeu des elfes','Won the elf game'],color:'best-tag'},
+ allgames:{tag:['ROI DES JEUX','GAME KING'],tip:['A gagné aux quatre mini-jeux','Won all four mini-games'],color:'vip-tag'},
+ christmas_gift:{tag:['CADEAU','GIFT'],tip:['A obtenu le cadeau de Noël','Received the Christmas gift'],color:'dev'},
+ solved:{tag:['ÉNIGME','RIDDLE'],tip:['A résolu l’énigme avec un code','Solved the riddle with a code'],color:'friend-tag'}
+};
+const badgeTag=b=>{if(b==null)return '';const id=typeof b==='string'?b:b.id,info=BADGE_INFO[id];const label=info?T(info.tag):typeof b==='string'||typeof b==='number'?String(b):tx(b.name_fr||b.name||id||'',b.name_en||b.name||id||'');const tooltip=info?T(info.tip):label;return `<b class="tag ${info?.color||'best-tag'}" title="${esc(tooltip)}" data-tooltip="${esc(tooltip)}" tabindex="0">${esc(label)}</b>`};
 async function load(){const b=await api('board');let t=[],v=[];try{t=await api('tags')}catch{}try{v=await rpc('board_vips')}catch{}const m=new Map(t.map(x=>[x.pseudo,x])),vm=new Map(v.map(x=>[x.pseudo,x.vip]));lastData={rows:b.map(x=>({...x,...(m.get(x.pseudo)||{}),vip:vm.get(x.pseudo)})),tags:t.map(x=>({...x,vip:vm.get(x.pseudo)}))};return lastData}
 const bestMs=rows=>{const v=rows.map(x=>Number(x.ms)).filter(Number.isFinite);return v.length?Math.min(...v):null};
 function renderCreator(){
