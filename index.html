@@ -143,7 +143,8 @@ function renderCreator(){
  const hasTime=r&&Number.isFinite(Number(r.ms)),best=hasTime&&Number(r.ms)===bestMs(rows);
  const b={dev:tg.dev??r?.dev??true,friend:tg.friend??r?.friend};
  $('#creator').innerHTML=`<div class="avatar" aria-hidden="true">E</div><div><b class="nm">${CREATOR}</b>${bdg(b,best)}
- <p>${tx('Créateur du jeu. Discord : <b>enfantinapte</b> · GitHub : <b>vibecode</b>','Creator of the game. Discord: <b>enfantinapte</b> · GitHub: <b>vibecode</b>')}</p>
+ <p>${tx('Salut, moi c’est <b>enfantinapte</b> ! Je suis le créateur de The Three Keys, un petit jeu d’exploration que j’ai « vibecodé » : je pars d’une idée, je la teste, je corrige, et je recommence jusqu’à ce que ça devienne un vrai monde à fouiller. Pas de grosse équipe, juste de la curiosité et beaucoup d’essais. Un bug, une idée, un record battu ? Viens m’en parler !','Hi, I’m <b>enfantinapte</b>! I made The Three Keys, a small exploration game I “vibecoded”: I start from an idea, test it, fix it, and repeat until it becomes a world worth searching. No big team, just curiosity and a lot of trial and error. Found a bug, have an idea, or beat a record? Come tell me!')}</p>
+ <p>💬 Discord : <b>enfantinapte</b> · 💻 GitHub : <b>vibecode</b></p>
  <small>${hasTime?'⏱ '+fmt(Number(r.ms)):`✉ <a href="mailto:${MAIL}">${MAIL}</a> · ${CREATOR}`}</small></div>`}
 async function board(el){try{const{rows}=await load(),best=bestMs(rows);
  el.innerHTML=rows.length?rows.map(x=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${bdg(x,Number.isFinite(Number(x.ms))&&Number(x.ms)===best)} : ${fmt(Number(x.ms))}</li>`).join(''):`<li>${tx('Personne n’a encore trouvé les trois clés.','No one has found all three keys yet.')}</li>`}catch{}renderCreator()}
