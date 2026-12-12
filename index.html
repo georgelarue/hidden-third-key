@@ -1,284 +1,343 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Three Keys</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf7f0;--ink:#222;--gold:#e8b923;color-scheme:light}
+:root{--bg:#fbf6ea;--ink:#222;--gold:#e8b923;--paper:#fffdf7;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+body{margin:0;background:var(--bg) radial-gradient(#e9dcc0 1.2px,transparent 1.4px) 0 0/22px 22px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 header{display:flex;align-items:center;gap:12px;padding:14px 20px;max-width:900px;margin:0 auto}
-.stamp{width:48px;height:48px;flex:none}
-h1{font:600 32px Caveat,cursive;margin:0}header a{margin-left:auto;font-size:14px;cursor:pointer;text-decoration:underline}
+.stamp{width:48px;height:48px;flex:none;animation:wob 6s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(8deg)}}
+h1{font:700 34px Caveat,cursive;margin:0}
 main{max-width:900px;margin:0 auto;padding:0 16px 40px}
-.card{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:22px;max-width:440px;margin:20px auto}
-.card h2{font:600 26px Caveat,cursive;margin:0 0 8px}
-input,button{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--ink);width:100%;margin:6px 0;background:#fff;color:var(--ink)}
-button{background:var(--ink);color:#fff;cursor:pointer;font-weight:600}button.ghost{background:#fff;color:var(--ink)}button.on{background:var(--gold);color:var(--ink)}
+.card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:22px;max-width:460px;margin:18px auto;box-shadow:6px 6px 0 #e8d9bd;animation:cardIn .35s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}}
+.card h2{font:700 27px Caveat,cursive;margin:0 0 8px}
+input,button,select,textarea{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--ink);width:100%;margin:6px 0;background:#fff;color:var(--ink)}
+button{background:var(--ink);color:#fff;cursor:pointer;font-weight:600;transition:transform .12s,box-shadow .12s}
+button:hover{transform:translateY(-1px);box-shadow:0 3px 0 #0003}button:active{transform:none}
+button.ghost{background:#fff;color:var(--ink)}button.on{background:var(--gold);color:var(--ink)}
 .tabs{display:flex;gap:8px}.tabs button{margin:0}
 #err{color:#b3261e;min-height:1.4em;font-size:14px;margin:4px 0}
 ol{padding-left:24px;margin:8px 0}
+.creator{display:flex;gap:14px;align-items:center;padding:14px;margin:0 0 16px;border:2px dashed var(--ink);border-radius:14px;background:linear-gradient(135deg,#fff8e0,#fff)}
+.avatar{flex:none;width:58px;height:58px;border-radius:50%;border:2px solid var(--ink);background:var(--gold);display:grid;place-items:center;font:700 32px Caveat,cursive;box-shadow:3px 3px 0 var(--ink)}
+.creator b.nm{font:700 24px Caveat,cursive}.creator p{margin:2px 0;font-size:13px;opacity:.85}.creator small{display:block;font-size:12px;opacity:.7}
+.creator a{color:inherit;font-weight:600}
 #hud{display:flex;align-items:center;gap:10px;margin:6px 0}
 .slot{width:36px;height:36px;border:2px dashed var(--ink);border-radius:50%;display:grid;place-items:center;opacity:.35;transition:.3s}
-.slot.on{opacity:1;border-style:solid;background:var(--gold)}
-#timer{font:600 26px Caveat,cursive;margin-left:auto}
-#crumb{font:600 20px Caveat,cursive;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#back{width:auto;margin:0;padding:6px 14px}
-#stage{aspect-ratio:8/5;overflow:hidden;border:3px solid var(--ink);border-radius:18px;background:#fff}
-svg.sc{width:100%;height:100%;display:block;stroke:#171717;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none} .sc rect,.sc circle,.sc ellipse,.sc polygon,.sc path{vector-effect:non-scaling-stroke} .sc text{paint-order:stroke;stroke:none}
-svg.sc text{stroke:none;fill:var(--ink);font-family:Caveat,cursive}
-.h{cursor:pointer}.h:hover{filter:brightness(1.1)}
-dialog{border:2px solid var(--ink);border-radius:16px;max-width:400px;width:90%;padding:22px}dialog::backdrop{background:#0006}
-.tag{display:inline-block;border:2px solid #222;border-radius:10px;padding:0 8px;font:600 14px/1.35 Caveat,cursive;letter-spacing:.4px;box-shadow:2px 2px 0 #222;margin-left:4px;vertical-align:middle;white-space:nowrap}.dev{display:inline-block;background:#6fd36f;color:#222;border:2.5px solid #222;border-radius:10px;padding:0 9px;font:600 15px/1.35 Caveat,cursive;letter-spacing:.5px;box-shadow:2px 2px 0 #222;transform:rotate(-4deg);margin-left:4px;vertical-align:middle}
-.tag[data-tooltip],.dev[data-tooltip]{position:relative;cursor:help}.tag[data-tooltip]::after,.dev[data-tooltip]::after{content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + 9px);z-index:50;padding:5px 9px;border:1px solid #555;border-radius:7px;background:#171717;color:#fff;font:600 12px/1.25 Inter,system-ui,sans-serif;letter-spacing:0;white-space:nowrap;box-shadow:0 3px 9px #0003;opacity:0;transform:translate(-50%,4px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}.tag[data-tooltip]:hover::after,.tag[data-tooltip]:focus-visible::after,.dev[data-tooltip]:hover::after,.dev[data-tooltip]:focus-visible::after{opacity:1;transform:translate(-50%,0)}
-.friend-tag{background:#75c9ff;color:#102b46}.best-tag{background:#ffd45e;color:#493400}.profile-edit{display:flex;gap:8px;align-items:center;margin-top:12px}.profile-edit input{margin:0;min-width:0}.profile-edit button{width:auto;white-space:nowrap;margin:0}.profile-msg{font-size:13px;min-height:1.3em;margin:4px 0;color:#356b3b}
-input{color:#222!important;-webkit-text-fill-color:#222!important;caret-color:#222!important;user-select:text!important;-webkit-user-select:text!important;pointer-events:auto!important}
-.big{font:600 44px Caveat,cursive}
+.slot.on{opacity:1;border-style:solid;background:var(--gold);transform:rotate(-12deg) scale(1.1)}
+#timer{font:700 26px Caveat,cursive;margin-left:auto}
+#crumb{font:700 20px Caveat,cursive;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#back,#homeBtn{width:auto;margin:0;padding:6px 14px}
+#stage{aspect-ratio:8/5;overflow:hidden;border:3px solid var(--ink);border-radius:20px;background:#fff;touch-action:none;cursor:grab;user-select:none;box-shadow:6px 6px 0 #e8d9bd}
+#stage.panning{cursor:grabbing}
+svg.sc{width:100%;height:100%;display:block;stroke:#1d1b22;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.sc rect,.sc circle,.sc ellipse,.sc polygon,.sc path{vector-effect:non-scaling-stroke}
+svg.sc text{stroke:none;fill:#222;font-family:Caveat,cursive;font-weight:700;paint-order:stroke}
+.sc .h{cursor:pointer;transition:filter .15s}.sc .h:hover{filter:brightness(1.12) drop-shadow(0 0 5px #ffe27a)}
+.drag-item{cursor:grab}.drag-item:active{cursor:grabbing}
+.sc *{transform-box:fill-box}
+.key-glow{animation:keyFloat 3s ease-in-out infinite}
+@keyframes keyFloat{50%{translate:0 -6px}}
+.spark{animation:tw 1.6s ease-in-out infinite;transform-origin:center}@keyframes tw{50%{opacity:.2;scale:.5}}
+.cloud{animation:drift 28s ease-in-out infinite alternate}.cloud.slow{animation-duration:46s}@keyframes drift{to{translate:70px 0}}
+.spin{animation:spin 40s linear infinite}.spin.fast{animation-duration:12s}@keyframes spin{to{rotate:360deg}}
+.rise{animation:rise 4s ease-out infinite;opacity:0}@keyframes rise{from{translate:0 0;opacity:.9;scale:.6}to{translate:14px -70px;opacity:0;scale:1.6}}
+.bub{animation:bub 5s ease-in infinite;opacity:0}@keyframes bub{from{translate:0 0;opacity:.9}to{translate:10px -230px;opacity:0}}
+.swim{animation:swim 14s linear infinite}@keyframes swim{from{translate:-180px 0}to{translate:900px 0}}
+.zz{animation:zz 3s ease-in-out infinite}@keyframes zz{0%{translate:0 10px;opacity:0}50%{opacity:1}100%{translate:14px -22px;opacity:0}}
+.breathe{animation:br 3s ease-in-out infinite}@keyframes br{50%{scale:1.03 1.06}}
+.swing{animation:sw 3s ease-in-out infinite;transform-origin:top center}@keyframes sw{50%{rotate:8deg}}
+.flit{animation:fl 7s ease-in-out infinite alternate}@keyframes fl{to{translate:260px -50px}}
+.blink{animation:bl 4s infinite}@keyframes bl{0%,94%,100%{scale:1}97%{scale:1 .1}}
+.glow{animation:gl 2.4s ease-in-out infinite}@keyframes gl{50%{opacity:.6}}
+.tag{display:inline-block;border:2px solid #222;border-radius:10px;padding:0 8px;font:700 14px/1.35 Caveat,cursive;letter-spacing:.4px;box-shadow:2px 2px 0 #222;margin-left:4px;vertical-align:middle;white-space:nowrap;position:relative;cursor:help}
+.dev{background:#6fd36f;color:#222;transform:rotate(-4deg)}.friend-tag{background:#75c9ff;color:#102b46}.best-tag{background:#ffd45e;color:#493400}
+.tag::after{content:attr(data-tooltip);position:absolute;left:50%;bottom:calc(100% + 9px);z-index:50;padding:5px 9px;border:1px solid #555;border-radius:7px;background:#171717;color:#fff;font:600 12px/1.25 Inter,system-ui,sans-serif;white-space:nowrap;opacity:0;transform:translate(-50%,4px);pointer-events:none;transition:.18s}
+.tag:hover::after,.tag:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.profile-edit{display:flex;gap:8px;align-items:center}.profile-edit input{margin:0;min-width:0}.profile-edit button{width:auto;margin:0;white-space:nowrap}
+.profile-msg{font-size:13px;min-height:1.3em;margin:4px 0;color:#356b3b}
+.big{font:700 44px Caveat,cursive}
 header #settingsOpen{width:auto;margin-left:auto;padding:7px 12px;font-size:14px}
-header #out{margin-left:8px;white-space:nowrap}
-#home{max-width:620px;text-align:center;background:linear-gradient(145deg,#fff 0%,#fff8e7 100%);box-shadow:8px 8px 0 #e8d9bd}
-#home .home-mark{font-size:54px;line-height:1.2;margin:8px 0}
-#home .home-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
-#home .home-actions button:first-child{grid-column:1/-1;background:var(--gold);color:var(--ink)}
-#home .home-note{font-size:13px;opacity:.7}
-#settings{max-width:430px;background:#fffdf7}
-#settings h2{font:600 28px Caveat,cursive;margin:0 0 14px}
+header #out{font-size:14px;cursor:pointer;text-decoration:underline;white-space:nowrap}
+#home{max-width:620px;text-align:center;background:linear-gradient(145deg,#fff,#fff8e7)}
+#home .home-mark{font-size:54px;margin:8px 0;animation:keyFloat 3s ease-in-out infinite}
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.home-actions button:first-child{grid-column:1/-1;background:var(--gold);color:var(--ink)}
+.home-note{font-size:13px;opacity:.7}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #eee2ce}
-.setting-row select{font:inherit;padding:8px;border:2px solid var(--ink);border-radius:9px;background:#fff}
-.setting-row input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#b88a10}
+.setting-row select{width:auto;margin:0}.setting-row input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#b88a10}
 .setting-help{font-size:12px;opacity:.68;margin:3px 0 0}
-#stage{touch-action:none;cursor:grab;user-select:none}#stage.panning{cursor:grabbing}#stage svg{user-select:none}#stage .h{cursor:pointer}
-.drag-item{cursor:grab;touch-action:none}
-.drag-item:active{cursor:grabbing}
-.key-glow{animation:keyFloat 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes keyFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
-@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.card{animation:cardIn .35s ease both}
+dialog{border:2px solid var(--ink);border-radius:16px;max-width:420px;width:90%;padding:22px;background:var(--paper)}dialog::backdrop{background:#0006}
+input{-webkit-user-select:text;user-select:text}
 body.custom-cursor,body.custom-cursor button,body.custom-cursor a,body.custom-cursor .h{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M7 8a6 6 0 1 1 12 0c0 3-2 5-4 6v11h-4V14C9 13 7 11 7 8Zm12 5h9v3h-9m4-3v6' fill='%23e8b923' stroke='%23222' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 8 8,auto}
-@media(max-width:600px){#hud{gap:5px;flex-wrap:wrap}#crumb{order:5;flex-basis:100%}#timer{font-size:22px}#home .home-actions{grid-template-columns:1fr}#home .home-actions button:first-child{grid-column:auto}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:600px){#hud{gap:5px;flex-wrap:wrap}#crumb{order:5;flex-basis:100%}#timer{font-size:22px}.home-actions{grid-template-columns:1fr}.home-actions button:first-child{grid-column:auto}.creator{flex-direction:column;text-align:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
 </style></head><body>
-<header><div class="stamp"><svg width="48" height="48" viewBox="0 0 44 44" stroke="#222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="#222" stroke="none"/><circle cx="42.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="41.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="37.6" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="30.7" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="2.0" cy="22.0" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="4.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="9.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="17.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="26.5" cy="2.5" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="34.5" cy="6.4" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="40.0" cy="13.3" r="3.3" fill="#faf7f0" stroke="none"/><circle cx="22" cy="22" r="17" fill="#fff" stroke="none"/><g transform="rotate(-40 22 22)" fill="none"><circle cx="13.5" cy="22" r="5" fill="#e8b923"/><circle cx="13.5" cy="22" r="1.7" fill="#fff"/><path d="M18.5 22H31.5M31.5 22v4.5M27 22v3.5"/></g></svg></div><h1>The Three Keys</h1><button id="settingsOpen" type="button" class="ghost" hidden>⚙ Settings</button><a id="out" hidden>Log out</a></header>
+<header><div class="stamp"><svg width="48" height="48" viewBox="0 0 44 44" stroke="#222" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="22" r="20.5" fill="#222" stroke="none"/><circle cx="22" cy="22" r="17" fill="#fff" stroke="none"/><g transform="rotate(-40 22 22)" fill="none"><circle cx="13.5" cy="22" r="5" fill="#e8b923"/><circle cx="13.5" cy="22" r="1.7" fill="#fff"/><path d="M18.5 22H31.5M31.5 22v4.5M27 22v3.5"/></g></svg></div><h1>The Three Keys</h1><button id="settingsOpen" type="button" class="ghost" hidden>⚙ Settings</button><a id="out" hidden>Log out</a></header>
 <main>
-<section id="auth" class="card"><div class="tabs"><button id="tl" type="button" class="on">Log in</button><button id="tr" type="button" class="ghost">Create account</button></div>
+<section id="auth" class="card">
+<div class="creator" id="creator"></div>
+<div class="tabs"><button id="tl" type="button" class="on">Log in</button><button id="tr" type="button" class="ghost">Create account</button></div>
 <form id="f" novalidate>
 <input id="email" type="email" placeholder="Email" autocomplete="email" spellcheck="false">
 <input id="pseudo" type="text" placeholder="Username" autocomplete="username" spellcheck="false" hidden>
 <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
 <div id="err"></div><button id="go" type="submit">Log in</button></form>
-<h2 style="margin-top:18px">Leaderboard</h2><ol id="b0"></ol></section>
+<h2 style="margin-top:18px" id="b0t">Leaderboard</h2><ol id="b0"></ol></section>
 <section id="home" class="card" hidden>
-  <div class="home-mark" aria-hidden="true">🗝️ ✦ 🗝️</div>
-  <h2 id="homeTitle">Welcome to The Three Keys</h2>
-  <p id="homeHi">Ready for a little exploration?</p>
-  <p id="homeDesc">An illustrated world to explore, objects to move, and three mysterious keys to find.</p>
-  <div class="home-actions"><button id="startHome" type="button">Enter the adventure</button><button id="settingsHome" type="button" class="ghost">⚙ Settings</button></div>
-  <p class="home-note" id="homeTip">Tip: some objects can be moved by dragging them.</p>
-  <div id="announcementBox" class="setting-row" style="display:none;text-align:left;margin-top:16px"><div><b id="announcementTitle">Announcement</b><p id="announcementText" style="margin:4px 0"></p><small id="announcementDate"></small></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button id="adminOpen" type="button" class="ghost" hidden>⚙ Admin panel</button></div><h2 id="homeBoardTitle" style="margin-top:22px">Leaderboard</h2><ol id="bHome"></ol>
+<div class="home-mark" aria-hidden="true">🗝️ ✦ 🗝️</div>
+<h2 id="homeTitle"></h2><p id="homeHi"></p><p id="homeDesc"></p>
+<div class="home-actions"><button id="startHome" type="button"></button><button id="settingsHome" type="button" class="ghost"></button></div>
+<p class="home-note" id="homeTip"></p>
+<div id="announcementBox" class="setting-row" style="display:none;text-align:left;margin-top:16px"><div><b id="announcementTitle"></b><p id="announcementText" style="margin:4px 0"></p><small id="announcementDate"></small></div></div>
+<div style="margin-top:16px"><button id="adminOpen" type="button" class="ghost" hidden></button></div>
+<h2 id="homeBoardTitle" style="margin-top:22px"></h2><ol id="bHome"></ol>
 </section>
-<section id="intro" class="card" hidden><h2 id="hi"></h2>
-<p>Explore la maison : clique sur la porte pour entrer, sur le jardin pour sortir et sur la trappe pour descendre. Clique sur les objets pour fouiller. Maintiens le clic pour déplacer la vue et utilise la molette pour zoomer.</p>
-<button id="st">Commencer la chasse</button><h2 style="margin-top:18px">Leaderboard</h2><ol id="b1"></ol></section>
-<section id="game" hidden><div id="hud"><button id="homeBtn" class="ghost" type="button">Home</button><button id="back" class="ghost">Zoom out</button><div id="crumb"></div><div class="slot" id="s1">🗝</div><div class="slot" id="s2">🗝</div><div class="slot" id="s3">🗝</div><div id="timer">0:00.0</div></div>
+<section id="intro" class="card" hidden><h2 id="hi"></h2><p id="introText"></p><button id="st"></button><h2 style="margin-top:18px" class="bt"></h2><ol id="b1"></ol></section>
+<section id="game" hidden><div id="hud"><button id="homeBtn" class="ghost" type="button"></button><button id="back" class="ghost"></button><div id="crumb"></div><div class="slot" id="s1">🗝</div><div class="slot" id="s2">🗝</div><div class="slot" id="s3">🗝</div><div id="timer">0:00.0</div></div>
 <div id="stage"></div></section>
-<p style="text-align:center;font-size:12px;opacity:.5">v3</p></main>
+<p style="text-align:center;font-size:12px;opacity:.5">v4</p></main>
 <dialog id="settings">
-  <h2 id="settingsTitle">Settings</h2>
-  <div class="setting-row" style="display:block"><label for="pseudoEdit" id="pseudoEditLabel">Change username</label><div class="profile-edit"><input id="pseudoEdit" type="text" maxlength="20" autocomplete="nickname" placeholder="New username"><button id="pseudoSave" type="button">Save</button></div><p class="profile-msg" id="pseudoMsg" aria-live="polite"></p></div>
-  <div class="setting-row"><label for="language" id="languageLabel">Language</label><select id="language"><option value="fr">Français</option><option value="en">English</option></select></div>
-  <div class="setting-row"><div><label for="soundToggle" id="soundLabel">Satisfying sounds</label><p class="setting-help" id="soundHelp">Soft little sounds for interactions.</p></div><input id="soundToggle" type="checkbox" checked></div>
-  <div class="setting-row"><div><label for="cursorToggle" id="cursorLabel">Custom cursor</label><p class="setting-help" id="cursorHelp">A tiny key-shaped cursor.</p></div><input id="cursorToggle" type="checkbox" checked></div>
-  <div class="setting-row"><div><label for="calmToggle" id="calmLabel">Disable speedrun</label><p class="setting-help" id="calmHelp">Explore mode hides the timer. The leaderboard still stores your completion time.</p></div><input id="calmToggle" type="checkbox"></div>
-  <button id="settingsClose" type="button">Done</button>
-</dialog>
-<dialog id="languageWelcome" class="card" aria-labelledby="languageWelcomeTitle"><h2 id="languageWelcomeTitle">Choose a language</h2><p id="languageWelcomeText">Choose your language before your first adventure. You can change it later in Settings.</p><div class="setting-row"><label for="firstLanguage">Language</label><select id="firstLanguage"><option value="en" selected>English</option><option value="fr">Français</option></select></div><button id="confirmFirstLanguage" type="button">Continue</button></dialog>
-<dialog id="adminPanel"><h2 id="adminTitle">Admin panel</h2><p id="adminDescription">Players’ best completion times</p><ol id="adminTimes"></ol><hr><label for="adminAnnouncement">Announcement for everyone</label><textarea id="adminAnnouncement" maxlength="500" rows="4" style="width:100%;font:inherit;padding:10px;border:2px solid #222;border-radius:10px;margin-top:8px" placeholder="Write a message for all players..."></textarea><button id="sendAnnouncement" type="button">Publish announcement</button><p id="adminMessage" aria-live="polite"></p><button id="adminClose" class="ghost" type="button">Close</button></dialog>
-<dialog id="m"><h2 style="font:600 28px Caveat,cursive;margin:0">All three keys are yours!</h2><div class="big" id="fin"></div><ol id="b2"></ol><button id="again">Play again</button></dialog>
+<h2 id="settingsTitle" style="font:700 28px Caveat,cursive;margin:0 0 10px"></h2>
+<div class="setting-row" style="display:block"><label for="pseudoEdit" id="pseudoEditLabel"></label><div class="profile-edit"><input id="pseudoEdit" type="text" maxlength="20" autocomplete="nickname"><button id="pseudoSave" type="button"></button></div><p class="profile-msg" id="pseudoMsg" aria-live="polite"></p></div>
+<div class="setting-row"><label for="language" id="languageLabel"></label><select id="language"><option value="fr">Français</option><option value="en">English</option></select></div>
+<div class="setting-row"><div><label for="soundToggle" id="soundLabel"></label><p class="setting-help" id="soundHelp"></p></div><input id="soundToggle" type="checkbox"></div>
+<div class="setting-row"><div><label for="cursorToggle" id="cursorLabel"></label><p class="setting-help" id="cursorHelp"></p></div><input id="cursorToggle" type="checkbox"></div>
+<div class="setting-row"><div><label for="calmToggle" id="calmLabel"></label><p class="setting-help" id="calmHelp"></p></div><input id="calmToggle" type="checkbox"></div>
+<button id="settingsClose" type="button"></button></dialog>
+<dialog id="languageWelcome"><h2 id="languageWelcomeTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><p id="languageWelcomeText"></p><div class="setting-row"><label for="firstLanguage">Language</label><select id="firstLanguage"><option value="en">English</option><option value="fr">Français</option></select></div><button id="confirmFirstLanguage" type="button"></button></dialog>
+<dialog id="adminPanel"><h2 id="adminTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><p id="adminDescription"></p><ol id="adminTimes"></ol><hr><label for="adminAnnouncement" id="adminLabel"></label><textarea id="adminAnnouncement" maxlength="500" rows="4"></textarea><button id="sendAnnouncement" type="button"></button><p id="adminMessage" aria-live="polite"></p><button id="adminClose" class="ghost" type="button"></button></dialog>
+<dialog id="m"><h2 id="mTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><div class="big" id="fin"></div><ol id="b2"></ol><button id="again"></button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-let me='',run=null,off=0,stack=[],cur='town',mode='login',busy=0,iv,dragState=null;
-const prefs={lang:localStorage.getItem('ltk.lang')||'en',sound:localStorage.getItem('ltk.sound')!=='off',cursor:localStorage.getItem('ltk.cursor')!=='off',calm:localStorage.getItem('ltk.calm')==='on'};
-let audioCtx=null;
+let me='',run=null,off=0,stack=[],cur='inside',mode='login',busy=0,iv,dragState=null,cameraPan=null,lastData={rows:[],tags:[]};
+const KEY={lang:'ltk.lang',sound:'ltk.sound',cursor:'ltk.cursor',calm:'ltk.calm'};
+const prefs={lang:localStorage.getItem(KEY.lang)||'en',sound:localStorage.getItem(KEY.sound)!=='off',cursor:localStorage.getItem(KEY.cursor)!=='off',calm:localStorage.getItem(KEY.calm)==='on'};
+const tx=(fr,en)=>prefs.lang==='en'?en:fr, T=p=>Array.isArray(p)?tx(p[0],p[1]):p;
+const CREATOR='enfantinapte',MAIL='algoose67@gmail.com';
 const cfg=window.CFG;
-if(!window.supabase || !cfg || !cfg.url || !cfg.key){
-  $('#err').textContent="Configuration Supabase introuvable. Vérifie que config.js est bien publié à côté de index.html.";
-  throw new Error("Supabase ou config.js indisponible");
-}
+if(!window.supabase||!cfg||!cfg.url||!cfg.key){$('#err').textContent="Configuration Supabase introuvable. Vérifie que config.js est publié à côté de index.html.";throw new Error('config')}
 const sb=window.supabase.createClient(cfg.url,cfg.key);
 const rpc=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw new Error(error.message);return data};
 const api=async(p,b)=>{
-if(p=='register'){const{data,error}=await sb.auth.signUp({email:b.email,password:b.password,options:{data:{pseudo:b.pseudo}}});if(error)throw new Error(/Database/.test(error.message)?'Pseudo déjà pris ou invalide':error.message);if(!data.session)throw new Error('Compte créé : confirme ton email, puis connecte-toi');return{pseudo:b.pseudo,run:null,token:1}}
-if(p=='login'){const{error}=await sb.auth.signInWithPassword({email:b.id,password:b.password});if(error)throw new Error(/Invalid/.test(error.message)?'Email ou mot de passe incorrect':error.message);const m=await api('me');m.token=1;return m}
+if(p=='register'){const{data,error}=await sb.auth.signUp({email:b.email,password:b.password,options:{data:{pseudo:b.pseudo}}});if(error)throw new Error(/Database/.test(error.message)?tx('Pseudo déjà pris ou invalide','Username taken or invalid'):error.message);if(!data.session)throw new Error(tx('Compte créé : confirme ton email, puis connecte-toi','Account created: confirm your email, then log in'));return{pseudo:b.pseudo,run:null}}
+if(p=='login'){const{error}=await sb.auth.signInWithPassword({email:b.id,password:b.password});if(error)throw new Error(/Invalid/.test(error.message)?tx('Email ou mot de passe incorrect','Wrong email or password'):error.message);return api('me')}
 if(p=='me'){const{data:{user}}=await sb.auth.getUser();const{data:pr}=await sb.from('profiles').select('pseudo,dev,friend').eq('id',user.id).single();return{pseudo:pr.pseudo,dev:pr.dev,friend:pr.friend,run:await rpc('my_run')}}
 if(p=='start')return{run:await rpc('start_run')};
 if(p=='key')return{run:await rpc('collect_key',{n:b.n})};
-if(p=='board')return await rpc('board');if(p=='tags')return await rpc('board_tags');if(p=='announcement')return await rpc('latest_announcement');if(p=='publishAnnouncement')return await rpc('publish_announcement',{p_message:b.message})}
+if(p=='board')return rpc('board');if(p=='tags')return rpc('board_tags');if(p=='announcement')return rpc('latest_announcement');if(p=='publishAnnouncement')return rpc('publish_announcement',{p_message:b.message})};
 const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
-const esc=t=>{const d=document.createElement('div');d.textContent=t;return d.innerHTML};
-const show=v=>{['auth','intro','home','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false;};
-async function board(el){try{const b=await api('board');let tags=[];try{tags=await api('tags')}catch{}const byName=new Map(tags.map(x=>[x.pseudo,x]));const rows=b.map(x=>({...x,...(byName.get(x.pseudo)||{})}));const valid=rows.filter(x=>Number.isFinite(Number(x.ms)));const best=valid.length?Math.min(...valid.map(x=>Number(x.ms))):null;el.innerHTML=rows.length?rows.map(x=>{const isBest=best!==null&&Number(x.ms)===best;return `<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${x.dev?' <b class="tag dev" data-tooltip="Developer" title="Developer" tabindex="0">DEV</b>':''}${x.friend?' <b class="tag friend-tag" data-tooltip="Friend" title="Friend" tabindex="0">FRIENDS</b>':''}${isBest?' <b class="tag best-tag" data-tooltip="Best Player" title="Best Player" tabindex="0">BEST PLAYER</b>':''} : ${fmt(Number(x.ms))}</li>`}).join(''):(prefs.lang==='en'?'<li>No one has found all three keys yet.</li>':'<li>Personne n’a encore trouvé les trois clés.</li>')}catch{}}
-function setRun(r){run=r;off=r.now-Date.now();[1,2,3].forEach(n=>$('#s'+n).classList.toggle('on',r.keys.includes(n)))}
-function tick(){clearInterval(iv);$('#timer').hidden=prefs.calm;const f=()=>{if(!prefs.calm)$('#timer').textContent=fmt(run.done?run.ms:Date.now()+off-run.started)};f();if(!run.done&&!prefs.calm)iv=setInterval(f,300)}
-function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);window.isDev=!!j.dev;$('#hi').innerHTML=(prefs.lang==='en'?'Hello ':'Salut ')+esc(me)+' !'+(j.dev?' <b class="dev">DEV</b>':'');$('#st').textContent=run&&!run.done?(prefs.lang==='en'?'Resume hunt':'Reprendre la chasse'):(prefs.lang==='en'?'Start the hunt':'Commencer la chasse');$('#homeHi').textContent=(prefs.lang==='en'?'Hello, ':'Salut, ')+me+' !';$('#adminOpen').hidden=!window.isDev;show('home');board($('#bHome'));loadAnnouncement();if(!localStorage.getItem('ltk.languageChosen'))$('#languageWelcome').showModal()}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=v=>{['auth','intro','home','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false};
 
-async function loadAnnouncement(){try{const rows=await api('announcement');const a=Array.isArray(rows)?rows[0]:rows;if(a&&a.message){$('#announcementBox').style.display='block';$('#announcementText').textContent=a.message;$('#announcementDate').textContent=a.created_at?new Date(a.created_at).toLocaleString(prefs.lang==='en'?'en':'fr'):''}else $('#announcementBox').style.display='none'}catch{$('#announcementBox').style.display='none'}}
-async function openAdmin(){if(!window.isDev)return;try{const rows=await api('board');const valid=rows.filter(x=>Number.isFinite(Number(x.ms)));$('#adminTimes').innerHTML=valid.length?valid.map(x=>`<li>${esc(x.pseudo)} — ${fmt(Number(x.ms))}</li>`).join(''):'<li>No completed times yet.</li>';$('#adminMessage').textContent='';$('#adminPanel').showModal()}catch(e){$('#adminMessage').textContent=e.message||'Could not load player times.'}}
+/* ---------- Badges, classement, carte du créateur ---------- */
+const bdg=(x,best)=>(x.dev?'<b class="tag dev" data-tooltip="Developer" tabindex="0">DEV</b>':'')+(x.friend?'<b class="tag friend-tag" data-tooltip="Friend" tabindex="0">FRIENDS</b>':'')+(best?'<b class="tag best-tag" data-tooltip="Best Player" tabindex="0">BEST PLAYER</b>':'');
+async function load(){const b=await api('board');let t=[];try{t=await api('tags')}catch{}const m=new Map(t.map(x=>[x.pseudo,x]));lastData={rows:b.map(x=>({...x,...(m.get(x.pseudo)||{})})),tags:t};return lastData}
+const bestMs=rows=>{const v=rows.map(x=>Number(x.ms)).filter(Number.isFinite);return v.length?Math.min(...v):null};
+function renderCreator(){
+ const{rows,tags}=lastData,low=s=>String(s||'').toLowerCase();
+ const r=rows.find(x=>low(x.pseudo)==CREATOR),tg=tags.find(x=>low(x.pseudo)==CREATOR)||{};
+ const hasTime=r&&Number.isFinite(Number(r.ms)),best=hasTime&&Number(r.ms)===bestMs(rows);
+ const b={dev:tg.dev??r?.dev??true,friend:tg.friend??r?.friend};
+ $('#creator').innerHTML=`<div class="avatar" aria-hidden="true">E</div><div><b class="nm">${CREATOR}</b>${bdg(b,best)}
+ <p>${tx('Créateur du jeu. Discord : <b>enfantinapte</b> · GitHub : <b>vibecode</b>','Creator of the game. Discord: <b>enfantinapte</b> · GitHub: <b>vibecode</b>')}</p>
+ <small>${hasTime?'⏱ '+fmt(Number(r.ms)):`✉ <a href="mailto:${MAIL}">${MAIL}</a> · ${CREATOR}`}</small></div>`}
+async function board(el){try{const{rows}=await load(),best=bestMs(rows);
+ el.innerHTML=rows.length?rows.map(x=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${bdg(x,Number.isFinite(Number(x.ms))&&Number(x.ms)===best)} : ${fmt(Number(x.ms))}</li>`).join(''):`<li>${tx('Personne n’a encore trouvé les trois clés.','No one has found all three keys yet.')}</li>`}catch{}renderCreator()}
+
+/* ---------- Partie ---------- */
+function setRun(r){run=r;off=r.now-Date.now();[1,2,3].forEach(n=>$('#s'+n).classList.toggle('on',r.keys.includes(n)))}
+function tick(){clearInterval(iv);$('#timer').hidden=prefs.calm;const f=()=>{if(!prefs.calm)$('#timer').textContent=fmt(run.done?run.ms:Date.now()+off-run.started)};f();if(!run.done&&!prefs.calm)iv=setInterval(f,200)}
+function enter(j){me=j.pseudo;run=j.run;if(run)setRun(run);window.isDev=!!j.dev;show('home');applyPrefs();board($('#bHome'));loadAnnouncement();if(!localStorage.getItem('ltk.languageChosen'))$('#languageWelcome').showModal()}
+async function loadAnnouncement(){try{const rows=await api('announcement'),a=Array.isArray(rows)?rows[0]:rows;if(a&&a.message){$('#announcementBox').style.display='block';$('#announcementText').textContent=a.message;$('#announcementDate').textContent=a.created_at?new Date(a.created_at).toLocaleString(prefs.lang):''}else $('#announcementBox').style.display='none'}catch{$('#announcementBox').style.display='none'}}
+async function openAdmin(){if(!window.isDev)return;try{const v=(await api('board')).filter(x=>Number.isFinite(Number(x.ms)));$('#adminTimes').innerHTML=v.length?v.map(x=>`<li>${esc(x.pseudo)} — ${fmt(Number(x.ms))}</li>`).join(''):'<li>—</li>';$('#adminMessage').textContent='';$('#adminPanel').showModal()}catch(e){$('#adminMessage').textContent=e.message}}
 $('#adminOpen').onclick=openAdmin;$('#adminClose').onclick=()=>$('#adminPanel').close();
-$('#sendAnnouncement').onclick=async()=>{if(!window.isDev)return;const message=$('#adminAnnouncement').value.trim();if(!message){$('#adminMessage').textContent='Write an announcement first.';return}try{await api('publishAnnouncement',{message});$('#adminAnnouncement').value='';$('#adminMessage').textContent='Announcement published.';await loadAnnouncement()}catch(e){$('#adminMessage').textContent=e.message||'Could not publish announcement.'}};
-$('#confirmFirstLanguage').onclick=()=>{savePref('lang',$('#firstLanguage').value);localStorage.setItem('ltk.languageChosen','yes');$('#languageWelcome').close();applyPrefs()};
-function mk(t){const m={login:1,register:0};mode=t;$('#email').hidden=false;$('#pseudo').hidden=t=='login';$('#pw').autocomplete=t=='login'?'current-password':'new-password';$('#go').textContent=t=='login'?'Se connecter':'Créer mon compte';$('#tl').className=t=='login'?'on':'ghost';$('#tr').className=t=='login'?'ghost':'on';$('#err').textContent=''}
+$('#sendAnnouncement').onclick=async()=>{if(!window.isDev)return;const message=$('#adminAnnouncement').value.trim();if(!message){$('#adminMessage').textContent=tx('Écris une annonce d’abord.','Write an announcement first.');return}try{await api('publishAnnouncement',{message});$('#adminAnnouncement').value='';$('#adminMessage').textContent=tx('Annonce publiée.','Announcement published.');loadAnnouncement()}catch(e){$('#adminMessage').textContent=e.message}};
+$('#confirmFirstLanguage').onclick=()=>{savePref('lang',$('#firstLanguage').value);localStorage.setItem('ltk.languageChosen','yes');$('#languageWelcome').close()};
+function mk(t){mode=t;$('#pseudo').hidden=t=='login';$('#pw').autocomplete=t=='login'?'current-password':'new-password';$('#tl').className=t=='login'?'on':'ghost';$('#tr').className=t=='login'?'ghost':'on';$('#err').textContent='';applyPrefs()}
 $('#tl').onclick=()=>mk('login');$('#tr').onclick=()=>mk('register');
 $('#f').onsubmit=async e=>{e.preventDefault();const em=$('#email').value.trim(),ps=$('#pseudo').value.trim(),pw=$('#pw').value;
-if(!em||!pw||(mode=='register'&&!ps)){$('#err').textContent=prefs.lang==='en'?'Please fill in all fields.':'Remplis tous les champs.';return}
-try{const j=await api(mode,mode=='login'?{id:em,password:pw}:{email:em,pseudo:ps,password:pw});enter(j)}catch(x){$('#err').textContent=x.message}};
+if(!em||!pw||(mode=='register'&&!ps)){$('#err').textContent=tx('Remplis tous les champs.','Please fill in all fields.');return}
+try{enter(await api(mode,mode=='login'?{id:em,password:pw}:{email:em,pseudo:ps,password:pw}))}catch(x){$('#err').textContent=x.message}};
 $('#out').onclick=()=>{sb.auth.signOut();clearInterval(iv);me='';run=null;window.isDev=false;$('#adminOpen').hidden=true;show('auth');board($('#b0'))};
-$('#startHome').onclick=()=>play();$('#settingsHome').onclick=()=>$('#settings').showModal();$('#settingsOpen').onclick=()=>$('#settings').showModal();$('#settingsClose').onclick=()=>$('#settings').close();$('#homeBtn').onclick=()=>{clearInterval(iv);show('home');board($('#bHome'))};
-$('#pseudoSave').onclick=async()=>{const value=$('#pseudoEdit').value.trim();const msg=$('#pseudoMsg');msg.textContent='';if(!value){msg.textContent='Entre un pseudo.';return}if(value.length<2||value.length>20){msg.textContent='Le pseudo doit contenir entre 2 et 20 caractères.';return}try{const{data:{user},error:userError}=await sb.auth.getUser();if(userError||!user)throw new Error('Session introuvable. Reconnecte-toi.');const{error}=await sb.from('profiles').update({pseudo:value}).eq('id',user.id);if(error)throw error;me=value;$('#pseudoEdit').value='';msg.textContent='Pseudo modifié !';$('#homeHi').textContent=(prefs.lang==='en'?'Hello, ':'Salut, ')+me+' !';$('#hi').textContent=(prefs.lang==='en'?'Hello ':'Salut ')+me+' !';await board($('#bHome'));await board($('#b0'))}catch(e){msg.textContent=e.message||'Impossible de modifier le pseudo.'}};
-async function play(fresh){if(fresh||!run||run.done){setRun((await api('start',{})).run)}stack=[];show('game');draw('inside');tick()}
-$('#st').onclick=()=>play();
+$('#startHome').onclick=()=>play();$('#st').onclick=()=>play();
+$('#settingsHome').onclick=$('#settingsOpen').onclick=()=>$('#settings').showModal();$('#settingsClose').onclick=()=>$('#settings').close();
+$('#homeBtn').onclick=()=>{clearInterval(iv);show('home');board($('#bHome'))};
+$('#pseudoSave').onclick=async()=>{const v=$('#pseudoEdit').value.trim(),msg=$('#pseudoMsg');msg.textContent='';if(v.length<2||v.length>20){msg.textContent=tx('Le pseudo doit contenir entre 2 et 20 caractères.','Username must be 2–20 characters.');return}
+try{const{data:{user}}=await sb.auth.getUser();if(!user)throw new Error(tx('Session introuvable. Reconnecte-toi.','Session not found. Log in again.'));const{error}=await sb.from('profiles').update({pseudo:v}).eq('id',user.id);if(error)throw error;me=v;$('#pseudoEdit').value='';msg.textContent=tx('Pseudo modifié !','Username updated!');applyPrefs();board($('#bHome'))}catch(e){msg.textContent=e.message}};
+async function play(fresh){if(fresh||!run||run.done)setRun((await api('start',{})).run);stack=[];show('game');draw('inside');tick()}
 $('#again').onclick=async()=>{$('#m').close();await play(1)};
 async function finish(){$('#fin').textContent=fmt(run.ms);await board($('#b2'));$('#m').showModal()}
 
-/* ---------- Scènes ---------- */
-const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
-const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-const E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+/* ---------- Dessin ---------- */
+const attr=(a,s)=>a.replace('/>',s+'/>');
+const R=(x,y,w,h,f='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${f}"/>`;
+const C=(x,y,r,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const E=(x,y,a,b,f='none')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
 const P=(d,f='none')=>`<path d="${d}" fill="${f}"/>`;
-const sceneEN={'La maison':'The house','Le jardin':'The garden','La niche du chien':'The doghouse','Sous la trappe':'Beneath the hatch','Sortir dans le jardin':'Go out to the garden','Ouvrir la trappe':'Open the hatch','La niche':'The doghouse','Retour au jardin':'Back to the garden','Une maison. Des milliers de détails.':'A house. Thousands of little details.','Il y a de la poussière sous ce lit…':'There is dust under this bed…','DÉTECTIVE MOUSTACHE · ép. 7':'DETECTIVE MOUSTACHE · ep. 7','Escargot TV · saison 2':'SNAIL TV · season 2','Zzz…':'Zzz…','Paulo dort.':'Paulo is asleep.','Le château ne garde rien. Et le sable ?':'The castle keeps nothing. What about the sand?','Pas de clé ici. Mais un indice :':'No key here. But here is a clue:','les clés se cachent sous ce qui dort,':'the keys hide beneath something sleeping,','dans ce qui se regarde (même deux fois),':'inside something you can watch (twice),','et chez ceux qui aiment les poissons.':'and with those who love fish.','Trois clés dorment ici.':'Three keys are sleeping here.','Une sous le lit, au fond.':'One is under the bed, at the back.','Une dans un écran, dans un écran,':'One is in a screen, inside a screen,','au cœur d’une spirale.':'at the heart of a spiral.','La dernière nage chez Paulo.':'The last one swims at Paulo’s.','Regarde où les châteaux':'Look where castles','cachent leurs secrets…':'hide their secrets…'};
-const L=(x,y,t,s=24)=>`<text x="${x}" y="${y}" font-size="${s}">${prefs.lang==='en'?(sceneEN[t]||t):t}</text>`;
-const G=(go,inner,title)=>`<g class="h" data-go="${go}"><title>${prefs.lang==='en'?({'Sortir dans le jardin':'Go out to the garden','Ouvrir la trappe':'Open the hatch','La niche':'The doghouse','Retour au jardin':'Back to the garden','Une étagère poussiéreuse':'A dusty shelf','La chambre':'The bedroom','Sous le lit':'Under the bed','Un vieux livre':'An old book','La télé':'The TV','Une petite télé':'A small TV','Chez les voisins':'The neighbours’ house','L’aquarium':'The aquarium','Un nid':'A nest'}[title]||title):title}</title>${inner}</g>`;
-const K=(n,x,y,s,r=0)=>`<g class="h key-glow" data-key="${n}" transform="translate(${x},${y}) rotate(${r}) scale(${s})"><title>${prefs.lang==='en'?'A key!':'Une clé !'}</title><rect x="-14" y="-16" width="80" height="34" fill="#fff" fill-opacity="0" stroke="none"/>${C(0,0,10,'#e8b923')}${P('M10 0H54M42 0V11M51 0V9')}</g>`;
-const D=(x,y,inner,label)=>`<g class="drag-item" data-drag aria-label="${label}" tabindex="0" transform="translate(${x},${y})"><title>Faire glisser : ${label}</title>${inner}</g>`;
+const PG=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`;
+const NS=s=>attr(s,' stroke="none"');
+const sh=(x,y,w,h,a=.12)=>NS(R(x,y,w,h,`rgba(0,0,0,${a})`));
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const L=(x,y,fr,en,s=24)=>`<text x="${x}" y="${y}" font-size="${s}">${tx(fr,en)}</text>`;
+const CL=(x,y,s,c='')=>`<g transform="translate(${x},${y}) scale(${s})"><path class="cloud ${c}" d="M0 0q-6-20 14-22q8-20 30-8q22-8 30 12q18 2 14 18z" fill="#fff"/></g>`;
+const G=(go,inner,title)=>`<g class="h" data-go="${go}"><title>${T(title)}</title>${inner}</g>`;
+const K=(n,x,y,s,r=0)=>`<g class="h key-glow" data-key="${n}" transform="translate(${x},${y}) rotate(${r}) scale(${s})"><title>${tx('Une clé !','A key!')}</title><rect x="-18" y="-18" width="84" height="38" fill="#fff" fill-opacity="0" stroke="none"/>${NS(C(0,0,18,'rgba(255,230,120,.35)'))}${C(0,0,10,'#e8b923')}${C(0,0,3.5,'#fff')}${P('M10 0H54M42 0V11M51 0V9')}<path class="spark" d="M-20 -16l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" stroke="none"/></g>`;
+const D=(x,y,inner,label)=>`<g class="drag-item" data-drag tabindex="0" transform="translate(${x},${y})"><title>${tx('Faire glisser : ','Drag: ')}${T(label)}</title>${inner}</g>`;
 const B=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})">${E(0,0,46,28,'#b8b2bd')}${P('M-40 -4q20-26 40-4M-30 10q25 15 55 0M-10 -14q15 20 38 6')}</g>`;
+const W=(x,y,w,h)=>R(x,y,w,h,'url(#sky)')+P(`M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}`)+NS(PG(`${x+6},${y+h-6} ${x+6},${y+h-26} ${x+26},${y+6} ${x+40},${y+6}`,'rgba(255,255,255,.45)'));
+const back=(go,fr,en)=>G(go,R(24,24,150,48,'#fff8dc')+L(40,56,fr,en,24)+P('M150 48H182m-10-8 10 8-10 8','none'),[fr,en]);
+const DEFS=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcdf2"/><stop offset="1" stop-color="#eaf8f4"/></linearGradient><linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94d68a"/><stop offset="1" stop-color="#4c9f66"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6a874"/><stop offset="1" stop-color="#b98551"/></linearGradient><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171925"/><stop offset="1" stop-color="#312a46"/></linearGradient><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0ee"/><stop offset="1" stop-color="#3d93b8"/></linearGradient><radialGradient id="beam"><stop offset="0" stop-color="#fff4b8" stop-opacity=".95"/><stop offset="1" stop-color="#fff4b8" stop-opacity="0"/></radialGradient></defs>`;
+const fish=(x,y,c)=>`<g transform="translate(${x},${y})">${E(0,0,26,12,c)}${P('M24 0l18-12v24z',c)}${C(-12,-3,2.5,'#222')}</g>`;
+
 const S={
-town:{t:'La maison',s:()=>{
-const W=(x,y,w,h)=>R(x,y,w,h,'#cfe6f2')+P(`M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}`);
-const rep=(n,f)=>[...Array(n)].map((_,i)=>f(i)).join('');
-return R(0,0,800,500,'#f7e9d6')+C(730,55,30,'#ffd36b')+P('M120 60q20-25 45-5q25-15 40 5z','#fff')+P('M560 90q20-22 40-4q22-12 36 4z','#fff')
-+R(0,440,800,60,'#8ad1b0')+R(90,450,410,45,'#5b4636')
-+R(410,85,32,55,'#b0605a')+P('M426 80q-10-14 4-24q10-10 0-22')
-+`<polygon points="70,170 295,70 520,170" fill="#9b5a44"/>`+rep(8,k=>P(`M${78+k*22.5} ${160-10*k}H${512-k*22.5}`))
-+`<polygon points="110,240 110,185 295,105 480,185 480,240" fill="#e8cfa0"/>`+C(295,150,12,'#cfe6f2')
-+R(120,205,34,34,'#c9a36b')+P('M120 205l34 34M154 205l-34 34')+R(158,215,26,24,'#c9a36b')+R(190,222,40,18,'#a8764a')
-+R(380,222,80,18,'#9fb7e0')+R(380,208,20,16,'#fff')+G('book',R(290,185,56,55,'#a8764a')+R(296,192,10,22,'#6c9fd9')+R(309,195,9,19,'#d96c6c')+R(321,192,10,22,'#e8c05a')+R(296,222,44,12,'#7fb77e'),'Une étagère poussiéreuse')
-+R(100,240,390,10,'#a8764a')+R(100,340,390,10,'#a8764a')+R(100,440,390,10,'#a8764a')
-+G('room',R(104,250,382,90,'#f3e2c2')+W(130,262,44,38)+R(122,306,140,26,'#9fb7e0')+R(122,292,22,18,'#fff')+R(122,332,8,8,'#8a5a3b')+R(254,332,8,8,'#8a5a3b')+E(330,333,50,6,'#e5a9a0')+R(380,292,50,40,'#6b5a4a')+R(386,298,38,26,'#bfe3d0')+R(440,262,38,78,'#8a5a3b')+P('M459 262v78')+R(290,262,26,20,'none')+C(300,272,9,'#ffe27a')+P('M200 280l14 20M226 270l14 26','none'),'La chambre')
-+R(104,350,382,90,'#f6edd8')+rep(9,i=>R(300+i*10,440-(i+1)*11,10,(i+1)*11,'#a8764a'))+P('M300 440L390 340','none')
-+R(90,240,14,200,'#c97b7b')+R(486,240,14,200,'#c97b7b')
-+R(120,405,90,35,'#c0453a')+R(115,395,14,45,'#c0453a')+E(185,396,12,8,'#f2a65a')+R(225,385,40,55,'#9b5a44')+R(233,405,24,35,'#2d2733')+P('M245 438q-8-14 0-22q8 8 0 22','#ff9a3c')+W(160,364,46,34)+C(285,372,10,'#fff')+P('M285 372v-6M285 372l5 3')
-+R(104,380,22,60,'#8a5a3b')+R(405,404,76,36,'#9fb7e0')+R(445,362,32,42,'#e8e8f0')+R(408,372,30,26,'#fff')+P('M425 340v18','none')+C(425,362,9,'#ffe27a')
-+R(404,386,36,6,'#c9a36b')+E(275,438,8,4,'#7fb77e')+P('M275 434q-6-12 0-18M275 434q8-10 4-16')
+inside:{t:['La maison','The house'],s:()=>R(0,0,800,500,'url(#sky)')
++`<g class="spin" style="transform-origin:700px 70px">${P('M700 20v-12M700 120v12M650 70h-12M750 70h12M665 35l-8-8M735 105l8 8M735 35l8-8M665 105l-8 8')}</g>`+C(700,70,32,'#ffd45e')
++CL(90,100,1.4)+CL(380,60,1,'slow')+CL(520,140,.8)
++P('M0 350Q200 290 400 345T800 330V500H0Z','url(#grass)')+P('M300 500Q320 440 335 410H395Q395 450 440 500Z','#ead7b5')
++R(120,205,500,205,'#f6dcb4')+sh(120,380,500,30)+R(500,95,36,70,'#b0605a')
++rep(3,i=>`<circle class="rise" style="animation-delay:${i*1.3}s" cx="518" cy="82" r="9" fill="#fff"/>`)
++PG('85,215 370,85 655,215','#e5604f')+NS(PG('120,205 370,105 620,205','rgba(255,255,255,.18)'))+C(370,160,20,'#8bd7ee')+P('M370 140v40M350 160h40')
++W(150,255,90,80)+W(500,255,90,80)+R(145,335,100,12,'#cdb48a')+R(495,335,100,12,'#cdb48a')
++G('room',R(300,290,90,120,'#2f7fa8')+NS(R(308,298,36,104,'rgba(255,255,255,.15)'))+C(374,355,6,'#f6d46b'),['La porte d’entrée','The front door'])+R(290,408,110,12,'#cdb48a')
++G('garden',R(18,320,14,120,'#8b684b')+R(104,320,14,120,'#8b684b')+R(34,345,68,14,'#c9a36b')+R(34,395,68,14,'#c9a36b')+R(34,310,68,26,'#fff8dc')+P('M44 323h36m-8-7 8 7-8 7'),['Sortir dans le jardin','Go out to the garden'])
++G('hatch',PG('500,440 650,440 628,486 522,486','#8b654b')+P('M575 440V486M545 462h22M583 462h22'),['Ouvrir la trappe','Open the hatch'])
++rep(7,i=>C(150+i*50,432+(i%2)*18,7,['#ff8fa3','#ffd45e','#fff'][i%3]))+L(28,40,'La maison. Clique sur la porte pour entrer.','The house. Click the door to go in.',27)},
 
-+E(150,478,26,14,'#a8764a')+E(210,480,24,12,'#a8764a')+rep(5,i=>rep(3,j=>C(300+i*26,462+j*10,6,'#8ad1b0')))+P('M120 455l30 20M120 455l-10 30')+R(440,460,40,30,'#7a5a3a')+D(535,390,R(0,0,42,30,'#8a5a3b')+R(5,-9,32,12,'#d7b26a')+C(14,7,3,'#f8e9b9')+C(27,7,3,'#f8e9b9'),'un petit coffre')
-+R(560,230,210,210,'#c97b7b')+`<polygon points="545,230 665,160 785,230" fill="#9b5a44"/>`+R(700,150,26,50,'#b0605a')+R(640,370,50,70,'#8a5a3b')+C(680,408,3,'#ffe27a')
-+W(580,260,50,50)+W(700,260,50,50)
-+G('neighbor',R(620,306,90,60,'#ffe9a0')+R(630,325,70,35,'#a9dbe6')+E(650,343,8,4,'#f2a65a')+P('M620 306H710'),'Chez les voisins')
-+R(38,350,14,90,'#8a5a3b')+C(45,320,44,'#8fc08a')+G('nest',E(60,300,16,7,'#c9a36b'),'Un nid')
-+P('M10 330H88')+R(20,332,12,18,'#c0453a')+R(40,332,12,22,'#9fb7e0')+R(60,332,12,16,'#fff')+L(20,40,'Une maison. Des milliers de détails.',30)}},
+room:{t:['La chambre','The bedroom'],s:()=>R(0,0,800,500,'#f9e6c4')+rep(10,i=>NS(R(i*80,0,40,385,'rgba(255,255,255,.35)')))
++R(0,380,800,120,'url(#wood)')+P('M0 380H800M0 430H800M0 480H800')+NS(PG('60,230 210,230 330,420 120,420','rgba(255,240,170,.3)'))
++R(60,60,150,160,'url(#sky)')+CL(80,130,.6)+P('M135 60v160M60 140h150')+R(40,50,36,190,'#e58f8a')+R(194,50,36,190,'#e58f8a')
++E(430,455,260,32,'#e58f8a')+E(430,455,200,20,'#f4b9a0')
++R(40,285,330,95,'#8a5a3b')+R(46,255,318,64,'#fff')+R(130,255,234,64,'#7fa8e0')+P('M150 255v64M190 255v64M230 255v64','none')+E(92,252,40,16,'#fff')+R(32,360,16,30,'#8a5a3b')+R(362,360,16,30,'#8a5a3b')
++G('dust',R(62,350,290,30,'#1e1a26'),['Sous le lit','Under the bed'])
++R(440,90,120,290,'#a67c52')+R(448,98,104,274,'#8f6a43')+R(448,176,104,8,'#a67c52')+R(448,256,104,8,'#a67c52')+R(448,336,104,8,'#a67c52')
++R(456,122,16,54,'#6c9fd9')+R(476,132,14,44,'#e8c05a')+R(494,118,18,58,'#7fb77e')+R(456,202,16,54,'#b87fd0')+R(476,212,14,44,'#e8c05a')+R(520,205,18,51,'#7fb77e')
++G('book',R(494,196,22,60,'#d96c6c')+R(498,206,14,6,'#fff'),['Un vieux livre','An old book'])+R(456,282,80,54,'#c9a36b')
++R(485,56,30,36,'#c0725a')+P('M500 56q-20-30-30-10M500 56q20-30 34-8M500 56v-34','none')
++R(590,350,190,30,'#8a5a3b')+R(594,380,12,50,'#8a5a3b')+R(764,380,12,50,'#8a5a3b')+R(590,225,180,128,'#4b4157')
++G('tv',R(602,237,112,104,'#bfe3d0')+NS(R(602,237,112,32,'rgba(255,255,255,.35)'))+rep(5,i=>NS(R(602,262+i*16,112,4,'rgba(0,0,0,.07)'))),['La télé','The TV'])
++C(742,262,7,'#e8b923')+C(742,296,7,'#e8b923')+P('M650 225l-24-44M690 225l24-44')
++D(380,420,R(0,0,46,32,'#d96c6c')+P('M7 9h32M7 18h32','none'),['un carnet rouge','a red notebook'])+L(40,40,'Quelque chose se cache ici…','Something is hiding here…',26)},
 
-room:{t:'La chambre',s:()=>R(0,0,800,500,'#f6e7c8')+R(0,380,800,120,'#c99e6b')+P('M0 380H800')
-+R(60,70,130,150,'#bfe3f0')+P('M125 70v150M60 145h130')+E(400,440,260,36,'#e5a9a0')
-+R(40,290,320,80,'#9fb7e0')+R(46,270,90,42,'#fff')+R(30,365,16,30,'#8a5a3b')+R(354,365,16,30,'#8a5a3b')+G('dust',R(62,374,288,24,'#2d2733'),'Sous le lit')
-+R(400,100,110,240,'#a67c52')+P('M400 180H510M400 260H510')+R(412,130,14,50,'#6c9fd9')+R(430,140,12,40,'#e8c05a')+R(446,128,16,52,'#7fb77e')+R(412,210,16,50,'#b87fd0')+G('book',R(434,212,12,48,'#d96c6c'),'Un vieux livre')+R(470,215,14,45,'#e8c05a')+R(412,290,70,50,'#c9a36b')
-+R(540,350,190,30,'#8a5a3b')+R(530,230,210,125,'#6b5a4a')+G('tv',R(546,244,140,96,'#bfe3d0')+P('M600 244l-20-40M630 244l20-40'),'La télé')+C(712,262,6,'#e8b923')+C(712,290,6,'#e8b923')+D(620,145,R(0,0,42,52,'#d96c6c')+P('M5 8h32M5 17h32M5 26h32M5 35h32','#fff'),'un carnet rouge')},
-dust:{t:'Sous le lit',s:()=>R(0,0,800,500,'#3a3344')+R(0,410,800,90,'#2a2433')+B(120,380,1.2)+B(300,440,.8)+B(700,360,1.1)+B(470,445,.9)
-+R(220,330,110,34,'#c96d6d')+P('M330 340q30 0 30 20t-30 4')+E(560,470,22,10,'#d9b34a')+P('M250 120l30 60M250 120l-30 60M250 120l60 20M250 120l-60 20','none')+C(250,120,10,'#222')
-+K(1,640,405,.45,-12)+B(690,410,.9)+L(40,50,'Il y a de la poussière sous ce lit…',28)},
-tv:{t:'La télé : Détective Moustache',s:()=>R(0,0,800,500,'#ffd9a0')+R(0,380,800,120,'#e8b56e')+R(180,20,440,50,'#fff')+L(215,56,'DÉTECTIVE MOUSTACHE · ép. 7',30)
-+R(230,300,140,170,'#7a6a9a')+C(300,235,62,'#f2c9a0')+E(300,185,85,14,'#4a3c66')+R(250,130,100,58,'#4a3c66')+C(278,228,6,'#222')+C(322,228,6,'#222')+P('M265 255q35-25 70 0q-35 10-70 0','#3a2a1a')
-+C(450,300,36,'none')+P('M476 326l36 40')+R(540,364,230,14,'#8a5a3b')+G('tv2',R(600,290,100,72,'#6b5a4a')+R(610,299,62,52,'#bfe3d0')+C(686,312,4,'#e8b923'),'Une petite télé')},
-tv2:{t:'La télé dans la télé',s:()=>R(0,0,800,500,'#d8efc8')+E(400,400,330,60,'#8fc08a')+L(240,55,'Escargot TV · saison 2',34)
-+E(300,370,110,32,'#f2c9a0')+P('M215 350q-30-50-12-86M232 345q-20-55 0-90')+C(197,262,6,'#222')+C(240,255,6,'#222')+C(400,300,92,'#e9b87a')+C(400,300,64,'none')+C(400,300,38,'none')+C(400,300,16,'none')
-+K(2,392,300,.22,-20)},
-neighbor:{t:'Chez les voisins',s:()=>R(0,0,800,500,'#d9d4e8')+R(0,380,800,120,'#a99bc4')+R(60,80,110,130,'#fff3b0')+P('M115 80v130M60 145h110')
-+R(80,290,130,90,'#c2655a')+R(60,260,30,120,'#c2655a')+C(150,260,24,'#f2c9a0')+L(170,225,'Zzz…',26)
-+R(250,370,350,40,'#8a5a3b')+R(250,190,350,180,'#a9dbe6')+G('aqua',R(262,202,326,156,'#bfe6ee')+E(330,300,20,9,'#f2a65a')+P('M350 300l16-10v20z')+P('M520 358q-6-50 10-70M540 358q8-40-6-60'),'L’aquarium')+L(640,120,'Paulo dort.',26)},
-aqua:{t:'L’aquarium',s:()=>R(0,0,800,500,'#7fc6d9')+R(0,420,800,80,'#e8d6a0')
-+R(250,290,170,140,'#b9b4c4')+R(230,250,50,60,'#b9b4c4')+R(390,250,50,60,'#b9b4c4')+P('M300 430v-50q35-40 70 0v50','#3a3344')+P('M560 430q-20-60 10-100M590 430q20-50-5-90','none')
-+E(120,200,28,13,'#f2a65a')+P('M148 200l22-12v24z','#f2a65a')+C(500,120,8,'none')+C(520,80,5,'none')+C(480,60,6,'none')
-+K(3,640,455,.42,8)+E(610,462,26,11,'#d6c28a')+E(690,470,22,9,'#cbb57a')+L(30,50,'Le château ne garde rien. Et le sable ?',26)},
-nest:{t:'Le nid',s:()=>R(0,0,800,500,'#dff0f5')+E(400,380,230,80,'#c9a36b')+E(330,350,34,44,'#fff')+E(400,340,34,44,'#fff')+E(470,350,34,44,'#fff')+P('M180 380q220 90 440 0','none')
-+L(170,100,'Pas de clé ici. Mais un indice :',32)+L(170,145,'les clés se cachent sous ce qui dort,',30)+L(170,185,'dans ce qui se regarde (même deux fois),',30)+L(170,225,'et chez ceux qui aiment les poissons.',30)},
-book:{t:'Le livre',s:()=>R(0,0,800,500,'#f6e7c8')+R(70,60,320,380,'#fff')+R(410,60,320,380,'#fff')+R(390,60,20,380,'#d96c6c')
-+L(100,120,'Trois clés dorment ici.',32)+L(100,170,'Une sous le lit, au fond.',28)+L(100,210,'Une dans un écran, dans un écran,',28)+L(100,250,'au cœur d’une spirale.',28)+L(440,120,'La dernière nage chez Paulo.',30)+L(440,170,'Regarde où les châteaux',28)+L(440,210,'cachent leurs secrets…',28)},
-inside:{t:'La maison',s:()=>R(0,0,800,500,'#bfe4f4')+C(700,65,34,'#ffd56b')
-+P('M0 365Q170 330 330 365T800 355V500H0Z','#82bd78')
-+R(82,205,635,245,'#f1d7b4')+R(82,205,635,42,'#d4b895')
-+P('M45 215L145 65H650L755 215Z','#fa6b5e')
-+P('M45 215L145 65H650L755 215','none')
-+P('M92 180L160 82H636L706 180M112 145H686M130 112H668','none')
-+R(260,34,45,38,'#9b5738')+R(248,20,70,20,'#c87543')
-+P('M475 65L548 0L620 65V168H475Z','#f4dfbd')+P('M462 72L548 -12L636 72','none')
-+R(510,76,76,80,'#8bd7ee')+P('M548 76V156M510 116H586','none')
-+R(105,245,82,92,'#8bd7ee')+P('M146 245V337M105 291H187','none')
-+R(205,240,92,210,'#176b91')+R(221,256,60,62,'#8bd7ee')+P('M251 256V318M221 287H281','none')+C(281,355,5,'#f6d46b')
-+R(335,245,76,92,'#8bd7ee')+P('M373 245V337M335 291H411','none')
-+R(465,270,205,180,'#68a9cf')+R(478,282,179,52,'#8bd7ee')+P('M538 282V334M598 282V334M478 354H657M478 382H657M478 410H657','none')
-+R(80,445,220,16,'#d0b18c')+R(192,445,14,55,'#8b654b')+R(280,445,14,55,'#8b654b')
-+R(330,445,170,16,'#d0b18c')+R(350,445,14,55,'#8b654b')+R(465,445,14,55,'#8b654b')
-+P('M360 500L330 450H470L440 500Z','#c6a27e')+R(520,455,82,28,'#9b795c')+P('M528 462H594M528 476H594','none')
-+G('room',R(205,240,92,210,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity="0" stroke="none"'),'La porte d’entrée')
-+G('garden',R(5,370,75,120,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity="0" stroke="none"'),'Sortir dans le jardin')
-+G('hatch',R(500,450,120,45,'#ffffff').replace('fill="#ffffff"','fill="#ffffff" fill-opacity="0" stroke="none"'),'Ouvrir la trappe')
-+L(28,38,'La maison. Clique sur la porte pour entrer.',26)},
-garden:{t:'Le jardin',s:()=>R(0,0,800,500,'#a8d69c')+R(0,0,800,230,'#cce8f1')+C(690,75,35,'#ffe18a')+P('M0 320q180-70 360 0t440 0V500H0Z','#79bd78')+R(0,380,800,120,'#8b684b')
-+R(30,180,18,240,'#8b684b')+R(180,180,18,240,'#8b684b')+R(330,180,18,240,'#8b684b')+R(480,180,18,240,'#8b684b')+R(630,180,18,240,'#8b684b')+P('M30 205H648M30 255H648')
-+R(80,90,90,210,'#8b684b')+C(125,75,75,'#70a96c')+C(80,110,42,'#83bd79')+C(175,115,45,'#83bd79')
-+E(410,410,155,24,'#c9b28d')+G('doghouse',R(510,290,170,110,'#b66a45')+`<polygon points="490,300 595,220 700,300" fill="#7b4437"/>`+R(565,330,60,70,'#332b2a')+C(595,352,5,'#f2d16b'),'La niche')
-+G('inside',R(35,340,125,85,'#d7c09a')+R(55,355,85,70,'#a8764a')+R(85,335,25,90,'#8a5a3b'),'Retour dans la maison')
-+E(280,430,45,12,'#e6cfa4')+C(270,410,10,'#f2c65e')+P('M260 420q-20-30 0-48q20 18 0 48','#4d8d56')+L(35,40,'The garden is quiet. Something is hiding by the fence.',25)},
-doghouse:{t:'La niche du chien',s:()=>R(0,0,800,500,'#a8d69c')+R(0,0,800,500,'#7dbb77')+R(0,410,800,90,'#8b684b')+R(130,100,540,300,'#b66a45')+`<polygon points="90,130 400,25 710,130" fill="#7b4437"/>`+R(310,245,180,155,'#332b2a')
-+E(400,370,78,40,'#b98a62')+C(355,320,48,'#b98a62')+C(335,307,8,'#2b2422')+C(375,307,8,'#2b2422')+E(355,338,22,12,'#f3d8bd')+C(355,333,7,'#332b2a')+P('M355 340q-18 20-34 2M355 340q18 20 34 2','#332b2a')
-+E(160,430,48,18,'#c7a6a0')+E(640,430,48,18,'#c7a6a0')+G('garden',R(25,35,110,60,'#f3e5c7')+L(42,75,'Garden',24),'Retour au jardin')+L(175,75,'A sleepy guard is keeping watch.',27)},
-hatch:{t:'Sous la trappe',s:()=>R(0,0,800,500,'#171923')+P('M0 0H800V500H0Z','#171923')+C(390,245,230,'#252938')+C(390,245,145,'#303447')+R(0,420,800,80,'#11131b')+P('M0 390q200-35 400 0t400 0','#11131b')
-+R(140,310,520,18,'#72533c')+R(175,328,18,100,'#72533c')+R(610,328,18,100,'#72533c')+R(220,245,360,65,'#51483e')+R(240,260,320,45,'#72614d')+C(400,190,38,'#d6b66c')+P('M400 152v75M365 190h70','#f0d17a')
-+G('inside',R(25,25,145,70,'#504b4b')+L(40,70,'Back upstairs',23),'Retour dans la maison')+L(240,80,'A faint light reveals a narrow space below the floor.',24)}
+dust:{t:['Sous le lit','Under the bed'],s:()=>R(0,0,800,500,'url(#night)')+R(0,400,800,100,'#1a1724')+NS(E(640,440,240,80,'url(#beam)'))
++B(120,385,1.2)+B(300,445,.8)+B(700,370,1.1)+B(470,450,.9)+R(210,350,110,34,'#c96d6d')+P('M320 360q34 0 34 20t-34 4')
++`<g class="swing">${P('M250 0V105')}${C(250,112,11,'#222')}${P('M250 112l30 26M250 112l-30 26M250 112l40 6M250 112l-40 6')}</g>`
++E(560,475,22,10,'#d9b34a')+K(1,640,412,.5,-12)+B(690,425,.9)+L(40,50,'Il y a de la poussière sous ce lit…','There is dust under this bed…',28)},
+
+tv:{t:['La télé : Détective Moustache','TV: Detective Moustache'],s:()=>R(0,0,800,500,'#ffd9a0')+R(0,390,800,110,'#e8b56e')+R(150,20,500,56,'#fff')+L(180,58,'DÉTECTIVE MOUSTACHE · ép. 7','DETECTIVE MOUSTACHE · ep. 7',32)
++R(205,310,190,180,'#6a5a8a')+P('M300 310l-24 60 24 120 24-120z','#e8e0f0')+R(244,150,112,70,'#3d3158')+E(300,214,92,15,'#3d3158')+C(300,260,58,'#f2c9a0')
++`<g class="blink" style="transform-origin:300px 250px">${C(278,250,6,'#222')+C(322,250,6,'#222')}</g>`+P('M250 284q50-30 100 0q-50 16-100 0','#3a2a1a')
++C(480,310,40,'rgba(190,230,250,.6)')+P('M509 339l42 46','none')+R(560,380,210,14,'#8a5a3b')
++G('tv2',R(610,296,100,76,'#6b5a4a')+R(620,305,64,54,'#bfe3d0')+C(698,320,4,'#e8b923'),['Une petite télé','A small TV'])},
+
+tv2:{t:['La télé dans la télé','The TV inside the TV'],s:()=>R(0,0,800,500,'#d8efc8')+E(400,420,360,70,'#8fc08a')+L(230,56,'Escargot TV · saison 2','SNAIL TV · season 2',36)
++E(290,385,120,32,'#f2c9a0')+P('M205 365q-30-52-12-90M224 360q-20-58 0-96')+C(190,268,6,'#222')+C(232,260,6,'#222')
++C(400,300,98,'#e9b87a')+`<g class="spin fast" style="transform-origin:400px 300px">${P('M400 300a8 8 0 0 1 16 0a16 16 0 0 1-32 0a24 24 0 0 1 48 0a32 32 0 0 1-64 0a40 40 0 0 1 80 0a48 48 0 0 1-96 0')}</g>`
++K(2,392,300,.24,-20)},
+
+garden:{t:['Le jardin','The garden'],s:()=>R(0,0,800,500,'url(#sky)')+CL(120,90,1.2)+CL(520,70,.9,'slow')
++P('M0 270Q200 220 400 262T800 250V500H0Z','#79bd78')+P('M0 340Q200 300 400 335T800 325V500H0Z','url(#grass)')
++R(560,150,200,150,'#c9a0e0')+PG('545,152 660,90 775,152','#7b5a9a')+R(596,190,60,56,'#8bd7ee')
++G('neighbor',R(596,190,60,56,'#ffe9a0')+P('M626 190v56M596 218h60')+C(640,230,7,'#f2a65a'),['Chez les voisins','The neighbours’ house'])
++rep(9,i=>R(20+i*85,300,16,100,'#c9a36b')+PG(`${20+i*85},300 ${28+i*85},288 ${36+i*85},300`,'#c9a36b'))+P('M10 330H800M10 372H800')
++R(70,180,34,230,'#8b684b')+C(88,150,78,'#4f9a5f')+C(40,185,46,'#62b073')+C(142,190,48,'#62b073')
++G('nest',E(112,134,24,10,'#c9a36b')+E(112,128,14,5,'#fff'),['Un nid','A nest'])
++G('doghouse',R(460,320,170,110,'#b66a45')+PG('440,330 545,250 650,330','#7b4437')+R(515,360,60,70,'#332b2a')+C(545,382,5,'#f2d16b'),['La niche','The doghouse'])
++E(300,450,160,26,'#e6cfa4')+back('inside','Retour','Back to the house')
++rep(8,i=>C(210+i*60,438+(i%3)*14,7,['#ff8fa3','#ffd45e','#fff'][i%3]))
++`<g class="flit"><path d="M200 230q-16-18 0-26q16 8 0 26z M200 230q16-18 0-26" fill="#ffb347"/></g>`
++L(250,50,'Le jardin est calme. Quelque chose dort près de la clôture.','The garden is quiet. Something sleeps near the fence.',24)},
+
+doghouse:{t:['La niche du chien','The doghouse'],s:()=>R(0,0,800,500,'#7dbb77')+R(0,410,800,90,'#8b684b')+R(130,100,540,310,'#b66a45')+PG('90,130 400,25 710,130','#7b4437')+R(310,245,180,165,'#332b2a')
++`<g class="breathe" style="transform-origin:400px 400px">${E(400,372,80,40,'#b98a62')+C(355,322,48,'#b98a62')+P('M322 292q-24 16-14 52','#8a5a3b')+P('M338 318q8-6 16 0M366 318q8-6 16 0')+E(355,342,22,12,'#f3d8bd')+C(355,337,7,'#332b2a')}</g>`
++`<g class="zz"><text x="420" y="300" font-size="40">Z</text></g><g class="zz" style="animation-delay:1s"><text x="460" y="270" font-size="30">z</text></g>`
++E(160,435,48,18,'#c7a6a0')+back('garden','Retour','Back to the garden')+L(220,72,'Un gardien somnolent veille.','A sleepy guard is keeping watch.',27)},
+
+nest:{t:['Le nid','The nest'],s:()=>R(0,0,800,500,'#dff0f5')+P('M0 420Q200 380 400 420T800 410V500H0Z','#79bd78')+E(400,390,240,80,'#c9a36b')+E(330,360,34,44,'#fff')+E(400,350,34,44,'#fff')+E(470,360,34,44,'#fff')+P('M170 390q230 90 460 0')
++NS(R(0,0,800,230,'rgba(255,255,255,.55)'))+L(170,90,'Pas de clé ici. Mais un indice :','No key here. But here is a clue:',32)+L(170,135,'les clés se cachent sous ce qui dort,','the keys hide beneath something sleeping,',29)+L(170,175,'dans ce qui se regarde (même deux fois),','inside something you can watch (twice),',29)+L(170,215,'et chez ceux qui aiment les poissons.','and with those who love fish.',29)},
+
+neighbor:{t:['Chez les voisins','The neighbours'],s:()=>R(0,0,800,500,'#d9d4e8')+R(0,385,800,115,'url(#wood)')+R(60,70,120,140,'url(#sky)')+P('M120 70v140M60 140h120')
++R(70,285,150,100,'#c2655a')+R(55,255,34,130,'#c2655a')+C(150,250,26,'#f2c9a0')+P('M135 250q6 5 12 0M158 250q6 5 12 0')
++`<g class="zz"><text x="185" y="225" font-size="32">Z</text></g><g class="zz" style="animation-delay:1.2s"><text x="210" y="205" font-size="24">z</text></g>`
++R(270,370,360,40,'#8a5a3b')+R(270,190,360,180,'#b9e3ee')
++G('aqua',R(282,202,336,156,'#8fe0ee')+fish(380,290,'#f2a65a')+P('M520 358q-6-50 10-70M540 358q8-40-6-60')+rep(3,i=>`<circle class="bub" style="animation-delay:${i*1.6}s" cx="${330+i*70}" cy="350" r="5" fill="#fff"/>`),['L’aquarium','The aquarium'])
++L(660,120,'Paulo dort.','Paulo is asleep.',28)+back('garden','Retour','Back to the garden')},
+
+aqua:{t:['L’aquarium','The aquarium'],s:()=>R(0,0,800,500,'url(#water)')+P('M0 430Q200 410 400 430T800 425V500H0Z','#e8d6a0')
++NS(PG('100,0 180,0 320,430 160,430','rgba(255,255,255,.1)'))
++R(250,290,170,140,'#c9c3d6')+R(230,250,50,60,'#c9c3d6')+R(390,250,50,60,'#c9c3d6')+P('M300 430v-50q35-40 70 0v50','#3a3344')+P('M560 430q-20-60 10-100M590 430q20-50-5-90','#4d8d56')
++`<g class="swim">${fish(0,150,'#f2a65a')}</g><g class="swim" style="animation-duration:20s;animation-delay:-8s">${fish(0,260,'#ff7a90')}</g>`
++rep(5,i=>`<circle class="bub" style="animation-delay:${i*1.1}s" cx="${480+i*30}" cy="${430-i*6}" r="${5+i%3*2}" fill="rgba(255,255,255,.6)"/>`)
++K(3,640,458,.42,8)+E(610,466,26,11,'#d6c28a')+E(690,472,22,9,'#cbb57a')+L(30,50,'Le château ne garde rien. Et le sable ?','The castle keeps nothing. What about the sand?',27)},
+
+book:{t:['Le livre','The book'],s:()=>R(0,0,800,500,'#f6e7c8')+R(70,60,320,380,'#fff')+R(410,60,320,380,'#fff')+R(390,60,20,380,'#d96c6c')
++L(100,120,'Trois clés dorment ici.','Three keys are sleeping here.',32)+L(100,170,'Une sous le lit, au fond.','One is under the bed, at the back.',28)+L(100,210,'Une dans un écran, dans un écran,','One is in a screen, inside a screen,',28)+L(100,250,'au cœur d’une spirale.','at the heart of a spiral.',28)
++L(440,120,'La dernière nage chez Paulo.','The last one swims at Paulo’s.',30)+L(440,170,'Regarde où les châteaux','Look where castles',28)+L(440,210,'cachent leurs secrets…','hide their secrets…',28)},
+
+hatch:{t:['Sous la trappe','Beneath the hatch'],s:()=>R(0,0,800,500,'url(#night)')+NS(E(400,230,300,200,'url(#beam)'))+R(0,420,800,80,'#11131b')
++R(140,310,520,18,'#72533c')+R(175,328,18,100,'#72533c')+R(610,328,18,100,'#72533c')+R(220,235,360,75,'#51483e')+R(240,252,320,48,'#72614d')
++`<g class="glow">${C(400,170,36,'#d6b66c')+P('M400 134v72M364 170h72','#f0d17a')}</g>`
++D(620,365,R(0,0,70,46,'#8a5a3b')+R(6,-12,58,16,'#d7b26a')+C(22,12,4,'#f8e9b9')+C(48,12,4,'#f8e9b9'),['un petit coffre','a little chest'])
++back('inside','Retour','Back upstairs')+L(230,90,'Une faible lumière éclaire un espace étroit.','A faint light reveals a narrow space below the floor.',24)}
 };
-function draw(id){cur=id;const st=$('#stage');st.innerHTML=`<svg class="sc" viewBox="0 0 800 500"><g>${S[id].s()}</g></svg>`;
-st.querySelectorAll('[data-key]').forEach(k=>run.keys.includes(+k.dataset.key)&&k.remove());
-const names={inside:'The house',garden:'The garden',doghouse:'The doghouse',hatch:'Beneath the hatch',town:'The house',room:'The bedroom',dust:'Under the bed',tv:'TV: Detective Moustache',tv2:'TV inside the TV',neighbor:'The neighbours',aqua:'The aquarium',nest:'The nest',book:'The book'};$('#crumb').textContent=[...stack,id].map(i=>prefs.lang==='en'?(names[i]||S[i].t):S[i].t).join(' › ');$('#back').hidden=!stack.length}
+const cache={};
+function draw(id){cur=id;const k=id+prefs.lang;if(!cache[k])cache[k]=`<svg class="sc" viewBox="0 0 800 500">${DEFS}<g>${S[id].s()}</g></svg>`;
+ $('#stage').innerHTML=cache[k];
+ $('#stage').querySelectorAll('[data-key]').forEach(k=>run.keys.includes(+k.dataset.key)&&k.remove());
+ $('#crumb').textContent=[...stack,id].map(i=>T(S[i].t)).join(' › ');$('#back').hidden=!stack.length}
 const an=(el,a,d,e)=>el.animate(a,{duration:d,easing:e}).finished;
-async function nav(id,el,back){const old=$('#stage').firstElementChild;
-if(back){await an(old,[{transform:'scale(1)',opacity:1},{transform:'scale(.92)',opacity:0}],180,'ease-in');draw(id);await an($('#stage').firstElementChild,[{transform:'scale(1.04)',opacity:0},{transform:'scale(1)',opacity:1}],180,'ease-out')}
-else{const b=el.getBBox();old.style.transformOrigin=`${(b.x+b.width/2)/8}% ${(b.y+b.height/2)/5}%`;await an(old,[{transform:'scale(1)',opacity:1},{transform:'scale(1.06)',opacity:0}],220,'ease-in');draw(id);await an($('#stage').firstElementChild,[{transform:'scale(.96)',opacity:0},{transform:'scale(1)',opacity:1}],220,'ease-out')}}
+async function nav(id,back){const st=$('#stage'),old=st.firstElementChild;
+ await an(old,[{transform:'scale(1)',opacity:1},{transform:back?'scale(.94)':'scale(1.06)',opacity:0}],170,'ease-in');draw(id);
+ await an(st.firstElementChild,[{transform:back?'scale(1.04)':'scale(.96)',opacity:0},{transform:'scale(1)',opacity:1}],200,'ease-out')}
 $('#stage').onclick=async e=>{if(busy)return;const h=e.target.closest('.h');if(!h)return;busy=1;
-try{if(h.dataset.key){tone('key');const j=await api('key',{n:+h.dataset.key});h.animate([{opacity:1},{opacity:0}],{duration:400});setRun(j.run);tick();if(run.done)setTimeout(finish,600)}
-else{tone('tap');stack.push(cur);await nav(h.dataset.go,h)}}catch(x){}busy=0};
-$('#back').onclick=async()=>{if(busy||!stack.length)return;busy=1;await nav(stack.pop(),null,true);busy=0};
-onkeydown=e=>{if(e.key==='Escape'&&!$('#game').hidden){e.preventDefault();$('#back').click();}};
+ try{if(h.dataset.key){tone('key');const j=await api('key',{n:+h.dataset.key});h.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(2)'}],{duration:400});setRun(j.run);tick();if(run.done)setTimeout(finish,600)}
+ else{tone('tap');const t=h.dataset.go,i=stack.indexOf(t);if(i>=0)stack.length=i;else stack.push(cur);await nav(t,i>=0)}}catch{}busy=0};
+$('#back').onclick=async()=>{if(busy||!stack.length)return;busy=1;await nav(stack.pop(),true);busy=0};
+onkeydown=e=>{if(e.key==='Escape'&&!$('#game').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();$('#back').click()}};
+$('#stage').ondblclick=()=>{const s=$('#stage svg');if(s)s.setAttribute('viewBox','0 0 800 500')};
 
-// Réglages, traductions et petits sons générés localement (aucun fichier audio externe).
-const words={
- fr:{settings:'Paramètres',pseudoLabel:'Changer de pseudo',pseudoSave:'Enregistrer',language:'Langue',sound:'Sons satisfaisants',soundHelp:'Petits sons discrets lors des actions.',cursor:'Curseur personnalisé',cursorHelp:'Un curseur en forme de petite clé.',calm:'Désactiver le speedrun',calmHelp:'Mode exploration : masque le chrono. Le classement du serveur conserve tout de même le temps.',done:'Terminé',home:'Accueil',back:'Dézoomer',start:'Entrer dans l’aventure',desc:'Un monde illustré à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.',tip:'Astuce : maintiens le clic pour déplacer la caméra et utilise la molette pour zoomer.',board:'Classement'},
- en:{settings:'Settings',pseudoLabel:'Change username',pseudoSave:'Save',language:'Language',sound:'Satisfying sounds',soundHelp:'Soft little sounds for interactions.',cursor:'Custom cursor',cursorHelp:'A tiny key-shaped cursor.',calm:'Disable speedrun',calmHelp:'Explore mode hides the timer. The server leaderboard still stores the completion time.',done:'Done',home:'Home',back:'Zoom out',start:'Enter the adventure',desc:'An illustrated world to explore, objects to move, and three mysterious keys to find.',tip:'Tip: hold and drag to move the camera; use the wheel to zoom in and out.',board:'Leaderboard'}
-};
+/* ---------- Langue, réglages, sons ---------- */
+const I18N={'#settingsTitle':['Paramètres','Settings'],'#pseudoEditLabel':['Changer de pseudo','Change username'],'#pseudoSave':['Enregistrer','Save'],'#languageLabel':['Langue','Language'],'#soundLabel':['Sons satisfaisants','Satisfying sounds'],'#soundHelp':['Petits sons discrets lors des actions.','Soft little sounds for interactions.'],'#cursorLabel':['Curseur personnalisé','Custom cursor'],'#cursorHelp':['Un curseur en forme de petite clé.','A tiny key-shaped cursor.'],'#calmLabel':['Désactiver le speedrun','Disable speedrun'],'#calmHelp':['Mode exploration : masque le chrono. Le classement garde quand même ton temps.','Explore mode hides the timer. The leaderboard still stores your time.'],'#settingsClose':['Terminé','Done'],
+'#settingsOpen':['⚙ Paramètres','⚙ Settings'],'#settingsHome':['⚙ Paramètres','⚙ Settings'],'#adminOpen':['⚙ Panneau admin','⚙ Admin panel'],'#announcementTitle':['Annonce','Announcement'],'#adminTitle':['Panneau admin','Admin panel'],'#adminDescription':['Meilleurs temps des joueurs','Players’ best completion times'],'#adminLabel':['Annonce pour tous','Announcement for everyone'],'#sendAnnouncement':['Publier l’annonce','Publish announcement'],'#adminClose':['Fermer','Close'],
+'#languageWelcomeTitle':['Choisis une langue','Choose a language'],'#languageWelcomeText':['Choisis ta langue avant ta première aventure. Tu pourras la modifier dans les paramètres.','Choose your language before your first adventure. You can change it later in Settings.'],'#confirmFirstLanguage':['Continuer','Continue'],
+'#homeBtn':['Accueil','Home'],'#back':['Dézoomer','Back'],'#startHome':['Entrer dans l’aventure','Enter the adventure'],'#homeDesc':['Un monde illustré à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.','An illustrated world to explore, objects to move, and three mysterious keys to find.'],'#homeTip':['Astuce : maintiens le clic pour déplacer la caméra, molette pour zoomer, double-clic pour recentrer.','Tip: hold and drag to move the camera, wheel to zoom, double-click to reset.'],'#homeBoardTitle':['Classement','Leaderboard'],'#b0t':['Classement','Leaderboard'],'.bt':['Classement','Leaderboard'],'#homeTitle':['Bienvenue dans Les Trois Clés','Welcome to The Three Keys'],'#homeHi':['Prêt·e pour une petite exploration ?','Ready for a little exploration?'],'#tl':['Connexion','Log in'],'#tr':['Créer un compte','Create account'],'#email':['Email','Email'],'#pseudo':['Pseudo','Username'],'#pw':['Mot de passe','Password'],'#pseudoEdit':['Nouveau pseudo','New username'],'#adminAnnouncement':['Écris un message pour tous les joueurs...','Write a message for all players...'],'#out':['Quitter','Log out'],'#mTitle':['Les trois clés sont à toi !','All three keys are yours!'],'#again':['Rejouer','Play again'],
+'#introText':['Explore la maison : clique sur la porte pour entrer, sur le portail pour sortir et sur la trappe pour descendre.','Explore the house: click the door to go in, the gate to go out and the hatch to go down.']};
 function applyPrefs(){
- const en=prefs.lang==='en',w=words[prefs.lang]||words.fr;document.documentElement.lang=prefs.lang;
- document.body.classList.toggle('custom-cursor',prefs.cursor);
- $('#settingsTitle').textContent=w.settings;$('#pseudoEditLabel').textContent=w.pseudoLabel;$('#pseudoSave').textContent=w.pseudoSave;$('#languageLabel').textContent=w.language;$('#soundLabel').textContent=w.sound;$('#soundHelp').textContent=w.soundHelp;$('#cursorLabel').textContent=w.cursor;$('#cursorHelp').textContent=w.cursorHelp;$('#calmLabel').textContent=w.calm;$('#calmHelp').textContent=w.calmHelp;$('#settingsClose').textContent=w.done;
- $('#settingsOpen').textContent='⚙ '+w.settings;$('#adminOpen').textContent=en?'⚙ Admin panel':'⚙ Panneau admin';$('#announcementTitle').textContent=en?'Announcement':'Annonce';$('#adminTitle').textContent=en?'Admin panel':'Panneau admin';$('#adminDescription').textContent=en?'Players’ best completion times':'Meilleurs temps des joueurs';$('#sendAnnouncement').textContent=en?'Publish announcement':'Publier l’annonce';$('#adminClose').textContent=en?'Close':'Fermer';$('#languageWelcomeTitle').textContent=en?'Choose a language':'Choisis une langue';$('#languageWelcomeText').textContent=en?'Choose your language before your first adventure. You can change it later in Settings.':'Choisis ta langue avant ta première aventure. Tu pourras la modifier plus tard dans les paramètres.';$('#confirmFirstLanguage').textContent=en?'Continue':'Continuer';$('#adminAnnouncement').placeholder=en?'Write a message for all players...':'Écris un message pour tous les joueurs...';$('#homeBtn').textContent=w.home;$('#back').textContent=w.back;$('#startHome').textContent=w.start;$('#settingsHome').textContent='⚙ '+w.settings;$('#homeDesc').textContent=w.desc;$('#homeTip').textContent=w.tip;$('#homeBoardTitle').textContent=w.board;$('#homeTitle').textContent=en?'Welcome to The Three Keys':'Bienvenue dans Les Trois Clés';$('#tl').textContent=en?'Log in':'Connexion';$('#tr').textContent=en?'Create account':'Créer un compte';$('#email').placeholder=en?'Email':'Email';$('#pseudo').placeholder=en?'Username':'Pseudo';$('#pw').placeholder=en?'Password':'Mot de passe';$('#go').textContent=mode==='login'?(en?'Log in':'Se connecter'):(en?'Create account':'Créer mon compte');$('#auth h2').textContent=w.board;$('#homeHi').textContent=en?'Ready for a little exploration?':'Prêt·e pour une petite exploration ?';$('#out').textContent=en?'Log out':'Quitter';
+ document.documentElement.lang=prefs.lang;document.body.classList.toggle('custom-cursor',prefs.cursor);
+ for(const s in I18N){const v=tx(...I18N[s]);document.querySelectorAll(s).forEach(el=>el.matches('input,textarea')?el.placeholder=v:el.textContent=v)}
+ $('#go').textContent=mode=='login'?tx('Se connecter','Log in'):tx('Créer mon compte','Create account');
+ $('#hi').innerHTML=tx('Salut ','Hello ')+esc(me)+' !'+(window.isDev?' <b class="tag dev">DEV</b>':'');
+ if(me)$('#homeHi').textContent=tx('Salut, ','Hello, ')+me+' !';
+ $('#st').textContent=run&&!run.done?tx('Reprendre la chasse','Resume hunt'):tx('Commencer la chasse','Start the hunt');
+ $('#adminOpen').hidden=!window.isDev;
  $('#soundToggle').checked=prefs.sound;$('#cursorToggle').checked=prefs.cursor;$('#calmToggle').checked=prefs.calm;$('#language').value=prefs.lang;$('#firstLanguage').value=prefs.lang;
- $('#timer').hidden=prefs.calm;if(run&& !$('#game').hidden){tick();draw(cur);}
-}
-function savePref(k,v){prefs[k]=v;const key={lang:'ltk.lang',sound:'ltk.sound',cursor:'ltk.cursor',calm:'ltk.calm'}[k];localStorage.setItem(key,k==='sound'||k==='cursor'?(v?'on':'off'):k==='calm'?(v?'on':'off'):v);applyPrefs()}
-$('#language').addEventListener('change',e=>savePref('lang',e.target.value));$('#soundToggle').addEventListener('change',e=>savePref('sound',e.target.checked));$('#cursorToggle').addEventListener('change',e=>savePref('cursor',e.target.checked));$('#calmToggle').addEventListener('change',e=>savePref('calm',e.target.checked));
-function tone(kind='tap'){
- if(!prefs.sound)return;
- try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;const notes=kind==='key'?[660,880,1174]:kind==='drag'?[420,520]:[520,680];
- notes.forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+i*.055);g.gain.setValueAtTime(.0001,now+i*.055);g.gain.exponentialRampToValueAtTime(kind==='key'?.055:.025,now+i*.055+.012);g.gain.exponentialRampToValueAtTime(.0001,now+i*.055+.16);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.055);o.stop(now+i*.055+.18)});
- }catch{}
-}
-$('#stage').addEventListener('pointerdown',e=>{
- const item=e.target.closest('[data-drag]');if(!item||busy)return;const svg=item.ownerSVGElement;if(!svg)return;e.preventDefault();e.stopPropagation();
- const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p0=pt.matrixTransform(svg.getScreenCTM().inverse());
- dragState={item,svg,startX:p0.x,startY:p0.y,base:item.getAttribute('transform')||'',moved:false};item.setPointerCapture?.(e.pointerId);
-});
-let cameraPan=null;
-$('#stage').addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.h')||e.target.closest('[data-drag]'))return;const svg=$('#stage svg');if(!svg)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());cameraPan={svg,x:e.clientX,y:e.clientY,vx:svg.viewBox.baseVal.x,vy:svg.viewBox.baseVal.y};$('#stage').classList.add('panning');$('#stage').setPointerCapture?.(e.pointerId)});
-$('#stage').addEventListener('pointermove',e=>{if(dragState){const pt=dragState.svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(dragState.svg.getScreenCTM().inverse());const dx=p.x-dragState.startX,dy=p.y-dragState.startY;if(Math.abs(dx)+Math.abs(dy)>2)dragState.moved=true;dragState.item.setAttribute('transform',`translate(${dx} ${dy}) ${dragState.base}`);return}if(cameraPan){const v=cameraPan.svg.viewBox.baseVal,r=$('#stage').getBoundingClientRect();const dx=(e.clientX-cameraPan.x)*v.width/r.width,dy=(e.clientY-cameraPan.y)*v.height/r.height;v.x=cameraPan.vx-dx;v.y=cameraPan.vy-dy}});
-$('#stage').addEventListener('pointerup',()=>{if(dragState){if(dragState.moved)tone('drag');dragState=null}if(cameraPan){cameraPan=null;$('#stage').classList.remove('panning')}});
-$('#stage').addEventListener('pointercancel',()=>{dragState=null;cameraPan=null;$('#stage').classList.remove('panning')});
-applyPrefs();
+ renderCreator();if(run&&!$('#game').hidden){tick();draw(cur)}}
+function savePref(k,v){prefs[k]=v;localStorage.setItem(KEY[k],k=='lang'?v:v?'on':'off');applyPrefs()}
+$('#language').onchange=e=>savePref('lang',e.target.value);$('#soundToggle').onchange=e=>savePref('sound',e.target.checked);$('#cursorToggle').onchange=e=>savePref('cursor',e.target.checked);$('#calmToggle').onchange=e=>savePref('calm',e.target.checked);
+let audioCtx;
+function tone(kind='tap'){if(!prefs.sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();const n=audioCtx.currentTime,notes=kind=='key'?[660,880,1174]:kind=='drag'?[420,520]:[520,680];
+ notes.forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=n+i*.055;o.frequency.value=hz;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(kind=='key'?.055:.025,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.18)})}catch{}}
 
+/* ---------- Glisser, caméra, zoom ---------- */
+const toSvg=(svg,e)=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+const stage=$('#stage');
+stage.addEventListener('pointerdown',e=>{
+ const item=e.target.closest('[data-drag]');
+ if(item&&!busy){const svg=item.ownerSVGElement,p=toSvg(svg,e);e.preventDefault();dragState={item,svg,x:p.x,y:p.y,base:item.getAttribute('transform')||'',moved:false};item.setPointerCapture?.(e.pointerId);return}
+ if(e.button!==0||e.target.closest('.h'))return;const svg=stage.querySelector('svg');if(!svg)return;
+ cameraPan={svg,x:e.clientX,y:e.clientY,vx:svg.viewBox.baseVal.x,vy:svg.viewBox.baseVal.y};stage.classList.add('panning');stage.setPointerCapture?.(e.pointerId)});
+stage.addEventListener('pointermove',e=>{
+ if(dragState){const p=toSvg(dragState.svg,e),dx=p.x-dragState.x,dy=p.y-dragState.y;if(Math.abs(dx)+Math.abs(dy)>2)dragState.moved=true;dragState.item.setAttribute('transform',`translate(${dx} ${dy}) ${dragState.base}`);return}
+ if(cameraPan){const v=cameraPan.svg.viewBox.baseVal,r=stage.getBoundingClientRect();
+  v.x=Math.min(800-v.width,Math.max(0,cameraPan.vx-(e.clientX-cameraPan.x)*v.width/r.width));v.y=Math.min(500-v.height,Math.max(0,cameraPan.vy-(e.clientY-cameraPan.y)*v.height/r.height))}});
+const endPtr=()=>{if(dragState?.moved)tone('drag');dragState=null;cameraPan=null;stage.classList.remove('panning')};
+stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
+stage.addEventListener('wheel',e=>{const s=stage.querySelector('svg');if(!s)return;e.preventDefault();const v=s.viewBox.baseVal,w=Math.min(800,Math.max(160,v.width*(e.deltaY<0?.88:1.14))),h=w*.625,r=s.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+ v.x=Math.min(800-w,Math.max(0,v.x+v.width*px-w*px));v.y=Math.min(500-h,Math.max(0,v.y+v.height*py-h*py));v.width=w;v.height=h},{passive:false});
+
+applyPrefs();
 (async()=>{board($('#b0'));const{data}=await sb.auth.getSession();if(data.session)try{enter(await api('me'))}catch{}})();
-$('#stage').addEventListener('wheel',e=>{const s=$('#stage svg');if(!s)return;e.preventDefault();const v=s.viewBox.baseVal,f=e.deltaY<0?.88:1.14,w=Math.min(1800,Math.max(55,v.width*f)),q=w*.625,r=s.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;const ax=v.x+v.width*px,ay=v.y+v.height*py;v.width=w;v.height=q;v.x=ax-w*px;v.y=ay-q*py},{passive:false});
 </script></body></html>
