@@ -67,6 +67,17 @@ header #out{font-size:14px;cursor:pointer;text-decoration:underline;white-space:
 .home-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
 .home-actions button:first-child{grid-column:1/-1;background:var(--gold);color:var(--ink)}
 .home-note{font-size:13px;opacity:.7}
+#leaderboardPage,#secretCollection{max-width:760px;padding:26px}
+#bHome{font-size:18px;line-height:1.75;padding-left:30px}
+#bHome li{padding:9px 4px;margin-bottom:6px;border-bottom:1px solid #eee2ce}
+#leaderboardPage .tabs2{gap:10px;margin:12px 0}
+#leaderboardPage .tabs2 button{padding:8px 13px;font-size:15px}
+.badge-more{width:auto;margin:0 4px;padding:2px 9px;vertical-align:middle}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;text-align:left}
+.badge-card{border:2px dashed var(--ink);border-radius:14px;padding:12px;background:#fff}
+.badge-card.earned{border-style:solid;background:#fff8e7}
+.badge-card p{margin:8px 0}
+.badge-card small{opacity:.75}
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #eee2ce}
 .setting-row select{width:auto;margin:0}.setting-row input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#b88a10}
 .setting-help{font-size:12px;opacity:.68;margin:3px 0 0}
@@ -108,16 +119,18 @@ svg.sc .chalk text{fill:#f4f1e6}svg.sc .term text{fill:#7dffa8}
 <h2 id="homeTitle"></h2><p id="homeHi"></p><p id="homeDesc"></p>
 <div id="allTimeBest" class="setting-row" style="display:block;text-align:left"><b id="allTimeBestTitle"></b><div id="allTimeBestPlayer" style="margin-top:6px"></div></div>
 <div id="announcementBox" class="setting-row" style="display:none;text-align:left;margin-top:16px"><div><b id="announcementTitle"></b><p id="announcementText" style="margin:4px 0"></p><small id="announcementDate"></small></div></div>
-<div class="home-actions"><button id="startHome" type="button"></button><button id="settingsHome" type="button" class="ghost"></button><button id="questsHome" type="button" class="ghost"></button><button id="leaderboardHome" type="button" class="ghost"></button></div>
+<div class="home-actions"><button id="startHome" type="button"></button><button id="settingsHome" type="button" class="ghost"></button><button id="questsHome" type="button" class="ghost"></button><button id="leaderboardHome" type="button" class="ghost"></button><button id="collectionHome" type="button" class="ghost"></button></div>
 <p class="home-note" id="homeTip"></p>
 </section>
 <section id="leaderboardPage" class="card" hidden><h2 id="leaderboardTitle"></h2><div class="tabs2" id="boardTabs"></div><ol id="bHome" style="text-align:left"></ol><button id="leaderboardBack" type="button" class="ghost"></button></section>
+<section id="secretCollection" class="card" hidden><h2 id="collectionTitle"></h2><p id="collectionIntro"></p><div id="badgeCollection" class="badge-grid"></div><button id="collectionBack" class="ghost" type="button"></button></section>
 <section id="intro" class="card" hidden><h2 id="hi"></h2><p id="introText"></p><button id="st"></button><h2 style="margin-top:18px" class="bt"></h2><ol id="b1"></ol></section>
 <section id="game" hidden><div id="hud"><button id="homeBtn" class="ghost" type="button"></button><button id="back" class="ghost"></button><button id="hintBtn" class="ghost" type="button" title="Hint">💡</button><div id="crumb"></div><span id="kc">0/3</span><div class="slot" id="s1">🗝</div><div class="slot" id="s2">🗝</div><div class="slot" id="s3">🗝</div><div id="timer">0:00.0</div></div>
 <div id="stage"></div></section>
 <p style="text-align:center;font-size:12px;opacity:.5">v5</p></main>
 <div id="fx"></div><div id="toast" role="status"></div>
 <dialog id="questsDlg"><h2 id="questsTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><div id="myBadges"></div><div id="questList" style="max-height:44vh;overflow:auto"></div><label for="redeemInput" id="redeemLabel"></label><div class="profile-edit"><input id="redeemInput" autocomplete="off" placeholder="NOEL2026"><button id="redeemBtn" type="button"></button></div><p class="profile-msg" id="redeemMsg"></p><button id="questsClose" class="ghost" type="button"></button></dialog>
+<dialog id="playerProfileDlg"><h2 id="playerProfileTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><p><b id="playerProfileName"></b><span id="playerProfileTags"></span></p><p id="playerProfileStat"></p><div id="playerProfileBadges" style="margin:10px 0"></div><button id="playerProfileClose" type="button" class="ghost"></button></dialog>
 <dialog id="gameDlg"><h2 id="gameTitle" style="font:700 28px Caveat,cursive;margin:0"></h2><div id="gameArea"></div><button id="gameClose" class="ghost" type="button"></button></dialog>
 <dialog id="settings">
 <h2 id="settingsTitle" style="font:700 28px Caveat,cursive;margin:0 0 10px"></h2>
@@ -151,7 +164,7 @@ if(p=='key')return{run:await rpc('collect_key',{n:b.n})};
 if(p=='board')return rpc('board');if(p=='tags')return rpc('board_tags');if(p=='announcement')return rpc('latest_announcement')};
 const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const show=v=>{['auth','intro','home','leaderboardPage','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false};
+const show=v=>{['auth','intro','home','leaderboardPage','secretCollection','game'].forEach(i=>$('#'+i).hidden=i!=v);$('#out').hidden=v=='auth';$('#settingsOpen').hidden=false};
 
 const bdg=(x,best)=>(x.vip?`<b class="tag vip-tag" title="${tx('Joueur VIP','VIP player')}" data-tooltip="${tx('Joueur VIP','VIP player')}" tabindex="0">VIP</b>`:'')+(x.dev?`<b class="tag dev" title="${tx('A développé le site','Developed the site')}" data-tooltip="${tx('A développé le site','Developed the site')}" tabindex="0">DEV</b>`:'')+(x.friend?`<b class="tag friend-tag" title="${tx('Ami avec le développeur','Friend of the developer')}" data-tooltip="${tx('Ami avec le développeur','Friend of the developer')}" tabindex="0">FRIENDS</b>`:'')+(best?`<b class="tag best-tag" title="${tx('Meilleur joueur','Best player')}" data-tooltip="${tx('Meilleur joueur','Best player')}" tabindex="0">BEST PLAYER</b>`:'');
 const BADGE_INFO={
@@ -203,6 +216,8 @@ $('#out').onclick=()=>{sb.auth.signOut();clearInterval(iv);me='';run=null;window
 $('#startHome').onclick=()=>play();$('#st').onclick=()=>play();
 $('#leaderboardHome').onclick=()=>{show('leaderboardPage');homeBoard()};
 $('#leaderboardBack').onclick=()=>show('home');
+$('#collectionHome').onclick=()=>{show('secretCollection');loadBadgeCollection()};
+$('#collectionBack').onclick=()=>show('home');
 $('#settingsHome').onclick=$('#settingsOpen').onclick=()=>$('#settings').showModal();$('#settingsClose').onclick=()=>$('#settings').close();
 $('#homeBtn').onclick=()=>{clearInterval(iv);show('home');homeBoard()};
 $('#pseudoSave').onclick=async()=>{const v=$('#pseudoEdit').value.trim(),msg=$('#pseudoMsg');msg.textContent='';if(v.length<2||v.length>20){msg.textContent=tx('Le pseudo doit contenir entre 2 et 20 caractères.','Username must be 2–20 characters.');return}
@@ -343,7 +358,7 @@ workshop:{t:['L’atelier secret','The secret workshop'],s:()=>R(0,0,800,500,'#2
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)};
 const copy=async v=>{try{await navigator.clipboard.writeText(v);toast('📋 '+tx('Copié : ','Copied: ')+v)}catch{toast(v)}};
 const announce=r=>((r&&r.new_badges)||[]).forEach((b,i)=>setTimeout(()=>{toast(b.emoji+' '+tx('Nouveau badge : ','New badge: ')+tx(b.name_fr,b.name_en));tone('key')},i*3200));
-const grant=async id=>{try{announce(await rpc('grant_badge',{p_id:id}))}catch(e){toast(tx('Impossible d’enregistrer le badge : ','Could not save badge: ')+e.message)}};
+const grant=async id=>{try{announce(await rpc('grant_badge',{p_id:id}));if(!$('#secretCollection').hidden)loadBadgeCollection();if($('#questsDlg').open)openQuests(1)}catch(e){toast(tx('Impossible d’enregistrer le badge : ','Could not save badge: ')+e.message)}};
 const ENTER={loft:()=>grant('loft'),workshop:()=>grant('workshop')};
 const recordFinish=async()=>{try{announce(await rpc('record_finish',{p_hints:hints}))}catch{}};
 const HINTS=[['Fouille là où la poussière dort.','Search where the dust sleeps.'],['Regarde dans un écran… dans un écran.','Look inside a screen… inside a screen.'],['Paulo aime les poissons. Et le sable cache des choses.','Paulo loves fish. And sand hides things.']];
@@ -355,20 +370,44 @@ function fx(){const f=$('#fx'),w=prefs.weather;if(f.dataset.w==w)return;f.datase
 
 const KINDS=[{id:'fastest',e:'⏱',l:['Plus court','Fastest'],f:v=>fmt(v)},{id:'slowest',e:'🐌',l:['Plus long','Slowest'],f:v=>fmt(v)},{id:'starts',e:'🔁',l:['Recommencé','Restarts'],f:v=>v},{id:'finishes',e:'✅',l:['Victoires','Wins'],f:v=>v},{id:'badges',e:'🏅',l:['Badges','Badges'],f:v=>v},{id:'seniority',e:'📅',l:['Ancienneté','Seniority'],f:v=>v+tx(' j',' d')}];
 let kind='fastest';
+let currentBoardRows=[],allTimeBestPlayer=null;
 const tabs=()=>{$('#boardTabs').innerHTML=KINDS.map(k=>`<button type="button" data-k="${k.id}" class="${k.id==kind?'on':'ghost'}">${k.e} ${T(k.l)}</button>`).join('')};
 $('#boardTabs').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;tabs();homeBoard()}};
+const badgePreview=(badges,source,index)=>{const all=badges||[],visible=all.slice(0,3).map(badgeTag).join(' ');if(all.length<=3)return visible;const extra=all.length-3,label=tx(`Afficher les ${all.length} badges`,`Show all ${all.length} badges`);return `${visible} <button type="button" class="ghost badge-more" data-profile-source="${source}" data-profile-index="${index}" aria-label="${label}">+${extra}</button>`};
 async function homeBoard(){const el=$('#bHome');
- try{const rows=await rpc('board_stats',{p_kind:kind}),K=KINDS.find(k=>k.id==kind);
-  el.innerHTML=rows.length?rows.map((x,i)=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${bdg(x,kind=='fastest'&&i==0)} ${(x.badges||[]).slice(0,6).map(badgeTag).join(' ')} : ${K.f(Number(x.value))}</li>`).join(''):`<li>${tx('Personne pour l’instant.','Nobody yet.')}</li>`}
+ try{const rows=await rpc('board_stats',{p_kind:kind}),K=KINDS.find(k=>k.id==kind);currentBoardRows=rows;
+  el.innerHTML=rows.length?rows.map((x,i)=>`<li${x.pseudo==me?' style="font-weight:600"':''}>${esc(x.pseudo)}${bdg(x,kind=='fastest'&&i==0)}<br>${badgePreview(x.badges,'board',i)}<br><small>${K.f(Number(x.value))}</small></li>`).join(''):`<li>${tx('Personne pour l’instant.','Nobody yet.')}</li>`}
  catch{if(kind=='fastest')board(el);else el.innerHTML=`<li>${tx('Mets à jour Supabase (fichier SQL) pour activer ce classement.','Update Supabase (SQL file) to enable this leaderboard.')}</li>`}}
 async function loadAllTimeBest(){const el=$('#allTimeBestPlayer');el.textContent='…';
  try{const rows=await rpc('board_stats',{p_kind:'fastest'}),player=rows[0];
   if(!player){el.textContent=tx('Aucun record pour le moment.','No record yet.');return}
-  el.innerHTML=`<b>${esc(player.pseudo)}</b>${bdg(player,true)} ${(player.badges||[]).slice(0,6).map(badgeTag).join(' ')}<br><small>⏱ ${fmt(Number(player.value))}</small>`
+  allTimeBestPlayer=player;el.innerHTML=`<b>${esc(player.pseudo)}</b>${bdg(player,true)}<br>${badgePreview(player.badges,'best',0)}<br><small>⏱ ${fmt(Number(player.value))}</small>`
  }catch(e){el.textContent=tx('Classement indisponible : ','Leaderboard unavailable: ')+e.message}}
+function openPlayerProfile(player,scoreKind,index){
+ const K=KINDS.find(k=>k.id===scoreKind)||KINDS[0];
+ $('#playerProfileTitle').textContent=tx('Profil du joueur','Player profile');
+ $('#playerProfileName').textContent=player.pseudo;
+ $('#playerProfileTags').innerHTML=bdg(player,scoreKind==='fastest'&&index===0);
+ $('#playerProfileStat').textContent=`${T(K.l)} : ${K.f(Number(player.value))}`;
+ $('#playerProfileBadges').innerHTML=(player.badges||[]).map(badgeTag).join(' ')||tx('Aucun badge obtenu.','No badges earned yet.');
+ $('#playerProfileDlg').showModal()
+}
+$('#bHome').onclick=e=>{const button=e.target.closest('[data-profile-source="board"]');if(!button)return;const i=Number(button.dataset.profileIndex),player=currentBoardRows[i];if(player)openPlayerProfile(player,kind,i)};
+$('#allTimeBestPlayer').onclick=e=>{if(e.target.closest('[data-profile-source="best"]')&&allTimeBestPlayer)openPlayerProfile(allTimeBestPlayer,'fastest',0)};
+$('#playerProfileClose').onclick=()=>$('#playerProfileDlg').close();
+async function loadBadgeCollection(){
+ const grid=$('#badgeCollection');grid.textContent=tx('Chargement…','Loading…');
+ try{
+  const [rates,stats]=await Promise.all([rpc('badge_collection_stats'),rpc('my_stats')]),rateById=new Map(rates.map(x=>[x.badge_id,x])),earned=new Set((stats.badges||[]).map(x=>x.id));
+  grid.innerHTML=QUESTS.map(q=>{
+   const rate=rateById.get(q.id),percent=Number(rate?.found_percent||0),holders=Number(rate?.earned_by||0),total=Number(rate?.player_count||0),owned=earned.has(q.id);
+   return `<article class="badge-card${owned?' earned':''}"><div>${q.e} ${badgeTag(q.id)} ${owned?'✅':'🔒'}</div><p>${tx(q.fr,q.en)}</p><small>${tx('Obtenu par','Earned by')} ${holders}/${total} ${tx('joueurs','players')} · ${percent.toFixed(1)}%</small></article>`
+  }).join('')
+ }catch(e){grid.textContent=tx('Collection indisponible : ','Collection unavailable: ')+e.message}
+}
 
 const Q=(id,e,fr,en,s,n,lt)=>({id,e,fr,en,s,n,lt});
-const QUESTS=[Q('first','🗝️','Termine la chasse une fois','Finish the hunt once','finishes',1),Q('hunter5','🏹','Trouve les trois clés 5 fois','Find the three keys 5 times','finishes',5),Q('hunter20','🏆','Trouve les trois clés 20 fois','Find the three keys 20 times','finishes',20),Q('persist','🔁','Lance 10 parties','Start 10 games','starts',10),Q('speed3','⚡','Termine en moins de 3 minutes','Finish in under 3 minutes','best_ms',180000,1),Q('speed90','🚀','Termine en moins de 1 min 30','Finish in under 1 min 30','best_ms',90000,1),Q('nohint','🧠','Termine sans aucun indice','Finish without any hint','hintless',1),Q('xmas','🎄','Termine la chasse en décembre','Finish the hunt in December','xmas',1),Q('loft','🕯️','Trouve le grenier secret','Find the secret attic'),Q('workshop','💻','Trouve l’atelier secret','Find the secret workshop'),Q('game_memory','🃏','Gagne au Memory de Noël','Win the Christmas memory'),Q('game_flakes','❄️','Attrape 15 flocons','Catch 15 snowflakes'),Q('game_simon','🎵','Réussis le Simon du coffre','Beat the chest Simon'),Q('game_elves','🧝','Chasse 8 lutins','Hunt 8 elves'),Q('allgames','👑','Gagne aux 4 mini-jeux','Win all 4 mini-games'),Q('solved','🔓','Trouve le mot de passe secret','Find the secret password'),Q('mustache_revealed','🥸','Moustache dévoilée !','Mustache revealed!')];
+const QUESTS=[Q('first','🗝️','Termine la chasse une fois','Finish the hunt once','finishes',1),Q('hunter5','🏹','Trouve les trois clés 5 fois','Find the three keys 5 times','finishes',5),Q('hunter20','🏆','Trouve les trois clés 20 fois','Find the three keys 20 times','finishes',20),Q('persist','🔁','Lance 10 parties','Start 10 games','starts',10),Q('speed3','⚡','Termine en moins de 3 minutes','Finish in under 3 minutes','best_ms',180000,1),Q('speed90','🚀','Termine en moins de 1 min 30','Finish in under 1 min 30','best_ms',90000,1),Q('nohint','🧠','Termine sans aucun indice','Finish without any hint','hintless',1),Q('xmas','🎄','Termine la chasse en décembre','Finish the hunt in December','xmas',1),Q('loft','🕯️','Trouve le grenier secret','Find the secret attic'),Q('workshop','💻','Trouve l’atelier secret','Find the secret workshop'),Q('game_memory','🃏','Gagne au Memory de Noël','Win the Christmas memory'),Q('game_flakes','❄️','Attrape 15 flocons','Catch 15 snowflakes'),Q('game_simon','🎵','Réussis le Simon du coffre','Beat the chest Simon'),Q('game_elves','🧝','Chasse 8 lutins','Hunt 8 elves'),Q('allgames','👑','Gagne aux 4 mini-jeux','Win all 4 mini-games'),Q('solved','🔓','Trouve le mot de passe secret','Find the secret password'),Q('christmas_gift','🎁','Utilise le code cadeau de Noël','Redeem the Christmas gift code'),Q('mustache_revealed','🥸','Moustache dévoilée !','Mustache revealed!')];
 async function openQuests(keep){const el=$('#questList');if(!keep){el.textContent='…';$('#redeemMsg').textContent=''}if(!$('#questsDlg').open)$('#questsDlg').showModal();
  try{const s=await rpc('my_stats'),have=new Set((s.badges||[]).map(b=>b.id));
   $('#myBadges').innerHTML=(s.badges||[]).map(badgeTag).join(' ')||'—';
@@ -430,7 +469,7 @@ $('#back').onclick=async()=>{if(busy||!stack.length)return;busy=1;await nav(stac
 onkeydown=e=>{if(e.key==='Escape'&&!$('#game').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();$('#back').click()}};
 $('#stage').ondblclick=()=>{const s=$('#stage svg');if(s)s.setAttribute('viewBox','0 0 800 500')};
 
-const I18N={'#questsHome':['🏅 Quêtes & badges','🏅 Quests & badges'],'#questsTitle':['Quêtes & badges','Quests & badges'],'#redeemLabel':['Code à utiliser','Redeem a code'],'#redeemBtn':['Valider','Redeem'],'#questsClose':['Fermer','Close'],'#gameClose':['Fermer','Close'],'#weatherLabel':['Ambiance','Ambience'],'#settingsTitle':['Paramètres','Settings'],'#pseudoEditLabel':['Changer de pseudo','Change username'],'#pseudoSave':['Enregistrer','Save'],'#languageLabel':['Langue','Language'],'#soundLabel':['Sons satisfaisants','Satisfying sounds'],'#soundHelp':['Petits sons discrets lors des actions.','Soft little sounds for interactions.'],'#cursorLabel':['Curseur personnalisé','Custom cursor'],'#cursorHelp':['Un curseur en forme de petite clé.','A tiny key-shaped cursor.'],'#calmLabel':['Désactiver le speedrun','Disable speedrun'],'#calmHelp':['Mode exploration : masque le chrono. Le classement garde quand même ton temps.','Explore mode hides the timer. The leaderboard still stores your time.'],'#settingsClose':['Terminé','Done'],
+const I18N={'#questsHome':['🏅 Quêtes & badges','🏅 Quests & badges'],'#questsTitle':['Quêtes & badges','Quests & badges'],'#redeemLabel':['Code à utiliser','Redeem a code'],'#redeemBtn':['Valider','Redeem'],'#questsClose':['Fermer','Close'],'#gameClose':['Fermer','Close'],'#playerProfileClose':['Fermer','Close'],'#collectionHome':['🔐 Collection de secrets','🔐 Secret collection'],'#collectionTitle':['Collection de secrets','Secret collection'],'#collectionIntro':['Retrouve tous les badges et découvre combien de joueurs les ont obtenus.','Find every badge and see how many players have earned it.'],'#collectionBack':['Retour à l’accueil','Back to home'],'#weatherLabel':['Ambiance','Ambience'],'#settingsTitle':['Paramètres','Settings'],'#pseudoEditLabel':['Changer de pseudo','Change username'],'#pseudoSave':['Enregistrer','Save'],'#languageLabel':['Langue','Language'],'#soundLabel':['Sons satisfaisants','Satisfying sounds'],'#soundHelp':['Petits sons discrets lors des actions.','Soft little sounds for interactions.'],'#cursorLabel':['Curseur personnalisé','Custom cursor'],'#cursorHelp':['Un curseur en forme de petite clé.','A tiny key-shaped cursor.'],'#calmLabel':['Désactiver le speedrun','Disable speedrun'],'#calmHelp':['Mode exploration : masque le chrono. Le classement garde quand même ton temps.','Explore mode hides the timer. The leaderboard still stores your time.'],'#settingsClose':['Terminé','Done'],
 '#settingsOpen':['⚙ Paramètres','⚙ Settings'],'#settingsHome':['⚙ Paramètres','⚙ Settings'],'#announcementTitle':['Annonce','Announcement'],
 '#languageWelcomeTitle':['Choisis une langue','Choose a language'],'#languageWelcomeText':['Choisis ta langue avant ta première aventure. Tu pourras la modifier dans les paramètres.','Choose your language before your first adventure. You can change it later in Settings.'],'#confirmFirstLanguage':['Continuer','Continue'],
 '#homeBtn':['Accueil','Home'],'#back':['Dézoomer','Back'],'#startHome':['Entrer dans l’aventure','Enter the adventure'],'#leaderboardHome':['🏆 Classement','🏆 Leaderboard'],'#leaderboardTitle':['Classement','Leaderboard'],'#leaderboardBack':['Retour à l’accueil','Back to home'],'#allTimeBestTitle':['Meilleur joueur de tous les temps','All-time best player'],'#homeDesc':['Un monde illustré à explorer, des objets à manipuler et trois clés mystérieuses à retrouver.','An illustrated world to explore, objects to move, and three mysterious keys to find.'],'#homeTip':['Astuce : maintiens le clic pour déplacer la caméra, molette pour zoomer, double-clic pour recentrer.','Tip: hold and drag to move the camera, wheel to zoom, double-click to reset.'],'#homeBoardTitle':['Classement','Leaderboard'],'#b0t':['Classement','Leaderboard'],'.bt':['Classement','Leaderboard'],'#homeTitle':['Bienvenue dans Les Trois Clés','Welcome to The Three Keys'],'#homeHi':['Prêt·e pour une petite exploration ?','Ready for a little exploration?'],'#tl':['Connexion','Log in'],'#tr':['Créer un compte','Create account'],'#email':['Email','Email'],'#pseudo':['Pseudo','Username'],'#pw':['Mot de passe','Password'],'#pseudoEdit':['Nouveau pseudo','New username'],'#out':['Quitter','Log out'],'#mTitle':['Les trois clés sont à toi !','All three keys are yours!'],'#again':['Rejouer','Play again'],
@@ -444,7 +483,7 @@ function applyPrefs(){
  $('#st').textContent=run&&!run.done?tx('Reprendre la chasse','Resume hunt'):tx('Commencer la chasse','Start the hunt');
  $('#soundToggle').checked=prefs.sound;$('#cursorToggle').checked=prefs.cursor;$('#calmToggle').checked=prefs.calm;$('#language').value=prefs.lang;$('#firstLanguage').value=prefs.lang;
  $('#weather').value=prefs.weather;[...$('#weather').options].forEach(o=>o.textContent=T(WL[o.value]));document.body.classList.toggle('xmas',prefs.weather=='christmas');fx();tabs();
- renderCreator();if(me){loadAllTimeBest();if(!$('#leaderboardPage').hidden)homeBoard()}if(run&&!$('#game').hidden){tick();draw(cur)}}
+ renderCreator();if(me){loadAllTimeBest();if(!$('#leaderboardPage').hidden)homeBoard();if(!$('#secretCollection').hidden)loadBadgeCollection()}if(run&&!$('#game').hidden){tick();draw(cur)}}
 function savePref(k,v){prefs[k]=v;localStorage.setItem(KEY[k],k=='lang'||k=='weather'?v:v?'on':'off');applyPrefs()}
 $('#language').onchange=e=>savePref('lang',e.target.value);$('#soundToggle').onchange=e=>savePref('sound',e.target.checked);$('#cursorToggle').onchange=e=>savePref('cursor',e.target.checked);$('#calmToggle').onchange=e=>savePref('calm',e.target.checked);
 let audioCtx;
