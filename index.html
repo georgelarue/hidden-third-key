@@ -196,7 +196,7 @@ function renderCreator(){
  const hasTime=r&&Number.isFinite(Number(r.ms)),best=hasTime&&Number(r.ms)===bestMs(rows);
  const b={dev:tg.dev??r?.dev??true,friend:tg.friend??r?.friend,vip:tg.vip??r?.vip};
  $('#creator').innerHTML=`<img class="avatar" src="${CAT}" alt="enfantinapte"><div><b class="nm">${CREATOR}</b>${bdg(b,best)}<br>
- <p>${tx('Salut, moi c’est <b>enfantinapte</b> ! Je suis le créateur de The Three Keys, un petit jeu d’exploration que j’ai « vibecodé » : je pars d’une idée, je la teste, je corrige, et je recommence jusqu’à ce que ça devienne un vrai monde à fouiller. Pas de grosse équipe, juste de la curiosité et beaucoup d’essais. Un bug, une idée, un record battu ? Viens m’en parler ! Parfois, j’aimerais rembobiner le temps, juste pour retrouver le plaisir de jouer pour la première fois.','Hi, I’m <b>enfantinapte</b>! I made The Three Keys, a small exploration game I “vibecoded”: I start from an idea, test it, fix it, and repeat until it becomes a world worth searching. No big team, just curiosity and a lot of trial and error. Found a bug, have an idea, or beat a record? Come tell me! Sometimes I wish I could rewind time, just to feel what it was like to play for the first time.')}</p>
+ <p>${tx('au sommet du chaos')}</p>
  <p>💬 Discord : <b>enfantinapte</b> · 💻 GitHub : <b><a href="https://github.com/georgelarue" target="_blank" rel="noopener">georgelarue</a></b></p>
  <small>${hasTime?'⏱ '+fmt(Number(r.ms)):`✉ <a href="mailto:${MAIL}">${MAIL}</a> · ${CREATOR}`}</small></div>`}
 async function board(el){try{const{rows}=await load(),best=bestMs(rows);
